@@ -260,7 +260,7 @@ const QUESTIONS = {
     links:[
       ["PhET「エネルギーの形態と変化」","https://phet.colorado.edu/ja/simulations/energy-forms-and-changes"],
     ],
-    sim:"skin",
+    sim:null,
     whySeed:"例：「金属は熱を伝えやすい」→ なぜ金属は熱を伝えやすいの？ → 粒子のつながり方や、自由に動く電子と関係ある？",
     explain:`<p>私たちの皮膚は温度計ではありません。皮膚が感じているのは、<b>皮膚そのものの温度</b>と、<b>皮膚に熱が出入りする向きと速さ</b>です。</p>
 <p><b>① さわったとき</b>：金属と木が同じ0℃でも、金属は<b>熱をとても伝えやすい</b>ので、手の熱が次々と奥へ運び去られます。ふれた面の温度はすぐ0℃近くまで下がり、「とても冷たい」と感じます。木は熱を伝えにくいので、ふれた面は20℃台にとどまり、冷たさはそれほどではありません。熱い物ではこの向きが逆になり、熱を伝えやすい物ほど「熱い」「やけどしやすい」のです。</p>
@@ -591,7 +591,7 @@ function viewQuestion(q, step, common){
   }else if(step===2){
     body = `<div class="card">
       <h3>🔍 ステップ3：自分で調べよう</h3>
-      <p class="hint">教科書・資料集・インターネット・下の実験ツールを使って調べよう。</p>
+      <p class="hint">教科書・資料集・インターネット${Q.sim?"・下の実験ツール":""}を使って調べよう。</p>
       <div class="box info"><h4>🔑 調べるときのキーワード</h4>${Q.keywords.map(k=>`<span class="kw">${k}</span>`).join("")}
         ${Q.links.length?`<h4 style="margin-top:10px">🔗 参考になるサイト</h4><ul>${Q.links.map(l=>`<li><a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a></li>`).join("")}</ul>`:""}
       </div>
