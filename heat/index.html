@@ -1,0 +1,1164 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>熱の正体をさぐろう｜物理基礎</title>
+<style>
+:root{
+  --bg:#fff8f1; --card:#ffffff; --ink:#2b2622; --muted:#7a6f66; --line:#eadfd4;
+  --hot:#e8590c; --hot2:#ff922b; --hotbg:#fff0e3;
+  --cool:#1c7ed6; --coolbg:#e7f2fd;
+  --good:#2f9e44; --goodbg:#e6f6ea; --warn:#f59f00;
+  --back:#5c636a; --backbg:#eef0f2;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  font-size:17px;line-height:1.7}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--cool)}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:20;background:#fffdfb;border-bottom:1px solid var(--line);
+  box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.top{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px 4px;flex-wrap:wrap}
+.top h1{margin:0;font-size:20px;letter-spacing:.04em;flex:1;white-space:nowrap}
+.top h1 span{color:var(--hot)}
+.group{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);white-space:nowrap}
+.group input{width:150px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:#fff}
+.group input:focus{outline:none;border-color:var(--hot2)}
+
+nav.tabs{max-width:1000px;margin:0 auto;display:flex;gap:6px;padding:6px 12px 0;overflow-x:auto}
+.tab{flex:1 0 auto;border:none;background:transparent;padding:10px 14px 12px;border-radius:12px 12px 0 0;
+  font-weight:700;font-size:15px;color:var(--muted);position:relative;white-space:nowrap}
+.tab .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;
+  background:var(--line);color:#fff;font-size:13px;margin-right:6px}
+.tab.active{background:var(--bg);color:var(--hot)}
+.tab.active::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:4px;border-radius:4px;background:var(--hot)}
+.tab.active .num{background:var(--hot)}
+.tab.done .num{background:var(--good)}
+.tab.done .num::before{content:"✓"}
+.tab.done .num b{display:none}
+.tab.common::before{content:"全員";position:absolute;top:-2px;right:4px;font-size:10px;background:var(--hot2);color:#fff;
+  padding:0 5px;border-radius:6px;line-height:16px}
+
+/* ---------- main ---------- */
+main{max-width:1000px;margin:0 auto;padding:18px 16px 130px}
+.card{background:var(--card);border-radius:var(--radius);padding:20px 22px;margin-bottom:16px;
+  box-shadow:0 1px 3px rgba(0,0,0,.06);border:1px solid var(--line)}
+h2{margin:0 0 6px;font-size:26px}
+h3{margin:0 0 8px;font-size:19px}
+.lead{color:var(--muted);margin:0 0 4px}
+.qtitle{display:flex;gap:14px;align-items:center}
+.qtitle .icon{font-size:44px;line-height:1}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:20px;background:var(--hotbg);color:var(--hot);margin-bottom:4px}
+
+/* step indicator inside a question */
+.steps{display:flex;gap:6px;margin:14px 0 4px;flex-wrap:wrap}
+.step{flex:1 1 110px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 6px;text-align:center;
+  font-size:14px;font-weight:700;color:var(--muted);position:relative}
+.step .s-ic{display:block;font-size:20px}
+.step.active{border-color:var(--hot);background:var(--hotbg);color:var(--hot)}
+.step.done{border-color:var(--good);color:var(--good)}
+.step.done::after{content:"✓";position:absolute;top:2px;right:8px;font-size:14px}
+
+/* form parts */
+label.field{display:block;margin:14px 0 4px;font-weight:700}
+.hint{font-size:14px;color:var(--muted);font-weight:400}
+textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fffdfb;resize:vertical}
+textarea{min-height:92px}
+textarea:focus,input[type=text]:focus{outline:none;border-color:var(--hot2);background:#fff}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:6px}
+.choice{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;text-align:left}
+.choice.sel{border-color:var(--hot);background:var(--hotbg);font-weight:700}
+.pill-row{display:flex;gap:8px;flex-wrap:wrap}
+.pill{border:2px solid var(--line);background:#fff;border-radius:30px;padding:6px 14px;font-size:15px}
+.pill.sel{border-color:var(--cool);background:var(--coolbg);color:var(--cool);font-weight:700}
+
+.box{border-radius:14px;padding:14px 16px;margin:12px 0}
+.box.talk{background:#fff7e6;border:2px dashed #ffc078}
+.box.info{background:var(--coolbg);border:1px solid #a5d8ff}
+.box.good{background:var(--goodbg);border:1px solid #b2f2bb}
+.box h4{margin:0 0 6px;font-size:16px}
+.box ul{margin:4px 0;padding-left:1.3em}
+.kw{display:inline-block;background:#fff;border:1px solid #a5d8ff;border-radius:8px;padding:2px 10px;margin:3px 4px 3px 0;font-size:14px}
+.checklist label{display:flex;gap:8px;align-items:flex-start;margin:4px 0;cursor:pointer}
+.checklist input{width:20px;height:20px;margin-top:4px;flex:none}
+details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0;background:#fff}
+details summary{font-weight:700;cursor:pointer}
+.mine{background:#faf6f1;border-left:5px solid var(--hot2);border-radius:8px;padding:8px 12px;margin:6px 0;white-space:pre-wrap;font-size:15px}
+.mine:empty::before{content:"（まだ書いていません）";color:var(--muted)}
+
+.why-ladder{position:relative;padding-left:26px}
+.why-ladder::before{content:"";position:absolute;left:10px;top:12px;bottom:12px;width:4px;background:linear-gradient(var(--hot2),var(--cool));border-radius:4px}
+.why-ladder .rung{position:relative}
+.why-ladder .rung::before{content:"";position:absolute;left:-22px;top:20px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--hot2)}
+
+.locked{opacity:.55;pointer-events:none;filter:grayscale(.6)}
+.btn{border:none;border-radius:12px;padding:10px 18px;font-weight:700;background:var(--hot);color:#fff}
+.btn.sub{background:#fff;color:var(--hot);border:2px solid var(--hot)}
+.btn.cool{background:var(--cool)}
+.btn.small{padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#2b2622;color:#fff;padding:10px 20px;border-radius:30px;
+  z-index:50;opacity:0;transition:opacity .3s;pointer-events:none;font-weight:700}
+.toast.show{opacity:1}
+
+/* choose cards */
+.choose-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:12px}
+.qcard{border:3px solid var(--line);background:#fff;border-radius:18px;padding:18px;text-align:left;transition:transform .15s,border-color .15s}
+.qcard:hover{transform:translateY(-3px);border-color:var(--hot2)}
+.qcard .icon{font-size:48px}
+.qcard h3{margin:6px 0}
+.qcard p{margin:0;color:var(--muted);font-size:15px}
+.qcard .st{margin-top:10px;font-size:13px;font-weight:700}
+
+/* simulations */
+.sim{background:#1f2430;color:#eee;border-radius:14px;padding:14px;margin:12px 0}
+.sim h4{margin:0 0 8px;color:#ffd8a8}
+.sim canvas{width:100%;display:block;background:#11151c;border-radius:10px}
+.sim .ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:10px;font-size:15px}
+.sim input[type=range]{width:200px;accent-color:var(--hot2)}
+.sim .pill{background:#2c3342;border-color:#465063;color:#eee}
+.sim .pill.sel{background:#ff922b;border-color:#ff922b;color:#1f2430}
+.sim .readout{font-size:15px;color:#cfd6e2}
+.sim .big{font-size:28px;font-weight:800;color:#ffd43b}
+.sim .note{font-size:13px;color:#9aa5b5;margin-top:6px}
+.meter{height:18px;background:#2c3342;border-radius:9px;overflow:hidden;position:relative}
+.meter>i{display:block;height:100%;border-radius:9px;transition:width .2s}
+.mrow{display:grid;grid-template-columns:170px 1fr 70px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+
+/* share board */
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
+.post{background:#fffbe6;border-radius:12px;padding:12px 14px;box-shadow:0 2px 6px rgba(0,0,0,.08);position:relative;border-top:6px solid #ffd43b}
+.post.t-予想{background:#fff4e6;border-top-color:#ff922b}
+.post.t-発見{background:#ebfbee;border-top-color:#40c057}
+.post.t-なぜ{background:#e7f5ff;border-top-color:#339af0}
+.post.t-質問{background:#f3f0ff;border-top-color:#845ef7}
+.post .meta{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.post .who{font-weight:700;color:var(--ink)}
+.post .txt{white-space:pre-wrap;margin:6px 0;font-size:15px}
+.post .react{display:flex;gap:6px;flex-wrap:wrap}
+.post .react button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:2px 10px;font-size:13px}
+.post .del{position:absolute;top:6px;right:8px;border:none;background:none;color:#aaa;font-size:14px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+
+/* extra */
+.extra-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.xq{border:2px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px}
+.xq.open{border-color:var(--cool);grid-column:1/-1}
+.xq .xh{display:flex;align-items:center;gap:10px;border:none;background:none;width:100%;text-align:left;padding:0;font-weight:700;font-size:16px}
+.xq .xh .ic{font-size:28px}
+.xq .lv{margin-left:auto;font-size:12px;color:var(--warn);white-space:nowrap}
+
+/* ---------- bottom nav ---------- */
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,253,251,.96);backdrop-filter:blur(6px);
+  border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+.bottom-in{max-width:1000px;margin:0 auto;padding:10px 16px 12px;display:flex;gap:12px;align-items:stretch}
+.navbtn{border:none;border-radius:16px;padding:10px 18px;display:flex;align-items:center;gap:12px;text-align:left;min-height:64px}
+.navbtn small{display:block;font-size:12px;font-weight:700;opacity:.85}
+.navbtn b{display:block;font-size:16px;line-height:1.3}
+.navbtn .arr{font-size:28px;font-weight:900;line-height:1}
+.navbtn.back{background:var(--backbg);color:var(--back);flex:0 1 34%}
+.navbtn.next{background:var(--hot);color:#fff;flex:1;justify-content:flex-end;text-align:right;box-shadow:0 4px 0 #b8460a}
+.navbtn.next:not(:disabled){animation:nudge 2.4s ease-in-out infinite}
+.navbtn.next:active{transform:translateY(3px);box-shadow:0 1px 0 #b8460a}
+.navbtn:disabled{opacity:.45;cursor:not-allowed;animation:none;box-shadow:none}
+.navbtn.next.wait{background:#adb5bd}
+@keyframes nudge{0%,80%,100%{transform:translateX(0)}88%{transform:translateX(6px)}94%{transform:translateX(0)}}
+.progress{height:5px;background:var(--line)}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--hot2),var(--hot));transition:width .3s}
+
+@media (max-width:640px){
+  body{font-size:16px}
+  .top h1{font-size:17px}
+  .tab{padding:8px 10px 10px;font-size:13px}
+  .tab .lbl-long{display:none}
+  h2{font-size:22px}
+  .navbtn{padding:8px 12px;min-height:58px}
+  .navbtn b{font-size:14px}
+  .navbtn.back{flex-basis:38%}
+  .navbtn .nq{display:none}
+  .mrow{grid-template-columns:110px 1fr 56px}
+}
+@media print{header,.bottom{display:none}main{padding-bottom:10px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>🔥 <span>熱</span>の正体をさぐろう</h1>
+    <label class="group">グループ名 <input id="groupName" type="text" placeholder="例：3班" maxlength="20"></label>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+
+<main id="main"></main>
+
+<div class="bottom">
+  <div class="progress"><i id="prog"></i></div>
+  <div class="bottom-in">
+    <button class="navbtn back" id="backBtn"><span class="arr">←</span><span><small>もどる</small><b id="backLbl"></b></span></button>
+    <button class="navbtn next" id="nextBtn"><span><small id="nextSmall">つぎへ</small><b id="nextLbl"></b></span><span class="arr">→</span></button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   データ（問い・ヒント・解説）
+   ========================================================= */
+const STEP_NAMES = [
+  {ic:"💭", name:"予想する"},
+  {ic:"🗣️", name:"話し合う"},
+  {ic:"🔍", name:"調べる"},
+  {ic:"❓", name:"なぜ？を深める"},
+  {ic:"📝", name:"まとめる"},
+];
+
+const QUESTIONS = {
+  q1:{
+    icon:"🔥", short:"熱の正体とは？", title:"熱の正体とは？",
+    lead:"「熱」は毎日のように使う言葉。でも、“熱”そのものを見たことはある？ 熱っていったい何なのだろう。",
+    options:[
+      "目に見えない“熱の物質（熱のもと）”が、物から物へ流れている",
+      "物をつくる小さな粒（原子・分子）の動きと関係がある",
+      "光や電波のようなもの",
+      "わからない／その他",
+    ],
+    talk:[
+      "手をこすり合わせると温かくなる。もし“熱のもと”という物質があるなら、それはどこから来たのだろう？",
+      "温かいお茶が冷めるとき、熱はどこへ行った？ 消えたの？",
+      "「熱」と「温度」は同じもの？ 違うなら何が違う？",
+    ],
+    keywords:["熱運動","内部エネルギー","熱と温度のちがい","熱素説（カロリック説）","ランフォードの大砲の実験","ジュールの実験","絶対零度"],
+    links:[
+      ["PhET「物質の状態」シミュレーション","https://phet.colorado.edu/ja/simulations/states-of-matter-basics"],
+      ["PhET「エネルギーの形態と変化」","https://phet.colorado.edu/ja/simulations/energy-forms-and-changes"],
+    ],
+    sim:"particles",
+    whySeed:"例：「温度が高いほど粒子が激しく動く」→ なぜ粒子が速く動くと“熱い”と感じるの？ → 粒子の動きはどうやって別の物に伝わるの？",
+    explain:`<p><b>熱の正体は「エネルギー」</b>です。物質をつくる原子や分子は、いつもバラバラな方向にランダムに動いています（<b>熱運動</b>）。この熱運動のはげしさを表す量が<b>温度</b>です。</p>
+<p>温度の高い物と低い物がふれ合うと、粒子どうしの衝突によって、はげしく動く粒子から おだやかに動く粒子へとエネルギーが受けわたされます。この、<b>温度差によって移動するエネルギーを「熱（熱量）」</b>といい、単位はJ（ジュール）です。</p>
+<p>18世紀までは「熱素（カロリック）」という目に見えない物質が流れると考えられていました。しかしランフォードは、大砲の砲身をけずるとき<b>いくらでも熱が出続ける</b>ことに気づき、熱が物質ではなく運動に関係していると考えました。その後ジュールが、おもりを落として水をかき混ぜる実験で<b>仕事（力学的エネルギー）が熱に変わる</b>ことを確かめました（約4.2 J ＝ 1 cal）。</p>
+<p>🔑 <b>つながり：</b>手をこすると温かい ＝ 摩擦の仕事が、手の粒子の熱運動のエネルギーに変わった。</p>`,
+  },
+  q2:{
+    icon:"✋", short:"熱く感じる理由", title:"「熱い」「冷たい」と感じるのはなぜ？",
+    lead:"同じ部屋に一晩置いた、金属のスプーンと木のスプーン。さわると金属の方が冷たく感じる。でも温度計で測ると…？ 私たちの手は、いったい何を感じているのだろう。",
+    options:[
+      "金属の方が本当に温度が低いから",
+      "温度は同じだけど、手から熱がうばわれる速さがちがうから",
+      "金属は冷たい性質をもっているから",
+      "わからない／その他",
+    ],
+    talk:[
+      "私たちの手は「温度計」と同じだろうか？ 同じなら、なぜ同じ温度の物で感じ方がちがうの？",
+      "冬の鉄棒はとても冷たいのに、同じ場所にある木のベンチはそこまで冷たくない。なぜ？",
+      "40℃のお風呂と、40℃の空気（真夏の日）では、熱さの感じ方は同じ？",
+      "「熱い」と感じるとき、熱はどちらからどちらへ移動している？",
+    ],
+    keywords:["熱伝導","熱伝導率","熱の移動の速さ","皮膚の温度受容器（温点・冷点）","熱平衡"],
+    links:[
+      ["PhET「エネルギーの形態と変化」","https://phet.colorado.edu/ja/simulations/energy-forms-and-changes"],
+    ],
+    sim:"contact",
+    whySeed:"例：「金属は熱を伝えやすい」→ なぜ金属は熱を伝えやすいの？ → 粒子のつながり方や、自由に動く電子と関係ある？",
+    explain:`<p>私たちの皮膚は、物の温度そのものではなく<b>皮膚の温度がどう変わるか（＝熱がどれだけの速さで出入りするか）</b>を感じています。</p>
+<p>金属と木が同じ20℃でも、金属は<b>熱伝導率</b>が大きく、手の熱を次々と奥へ運び去ります。そのため皮膚の表面温度がすぐ下がり、「冷たい」と感じます。木は熱を伝えにくいので、手のふれた部分がすぐ手の温度に近づき、冷たさを感じにくいのです。</p>
+<p>反対に、熱い物では熱が物から手へ移ります。熱を伝えやすい物ほど、手に流れこむ熱が多くなり、より「熱い」と感じます。</p>
+<p>🔑 <b>つながり：</b>「熱い・冷たい」＝ 温度差 × 熱の伝わりやすさ で決まる“熱の移動”を感じている。このしくみは、サウナや気温の問題にもつながります。</p>`,
+  },
+  q3:{
+    icon:"☀️", short:"気温30℃が暑い理由", title:"気温30℃が「暑い」と感じるのはなぜ？",
+    lead:"体温は約36℃。気温30℃は体温より低いのに、なぜ私たちは「暑い」と感じるのだろう？ 30℃のお湯だと「ぬるい」と感じるのに…。",
+    options:[
+      "空気が体を温めているから",
+      "体が熱を外へ逃がしにくくなるから",
+      "太陽の光が当たるから",
+      "わからない／その他",
+    ],
+    talk:[
+      "私たちの体は、じっとしていても熱をつくり続けている？ その熱はどこへ行く？",
+      "同じ30℃でも、ジメジメした日とカラッとした日で暑さがちがうのはなぜ？",
+      "30℃のお湯は「ぬるい」のに、30℃の空気は「暑い」。何がちがう？",
+      "扇風機の風が涼しいのはなぜ？ 空気の温度は下がっていないのに。",
+    ],
+    keywords:["基礎代謝（体が出す熱）","放熱","気化熱（蒸発熱）","湿度","熱中症","対流・放射"],
+    links:[
+      ["環境省 熱中症予防情報サイト（暑さ指数WBGT）","https://www.wbgt.env.go.jp/"],
+    ],
+    sim:"body",
+    whySeed:"例：「汗が蒸発すると体が冷える」→ なぜ蒸発すると冷えるの？ → 液体の分子が気体になるとき、何が起きている？",
+    explain:`<p>人の体は、生きているだけで約100 W（安静時）の熱をつくっています。体温を一定に保つには、<b>つくった熱を同じだけ外へ逃がす</b>必要があります。</p>
+<p>熱は温度差があるほど速く移動します。皮膚（約34℃）と気温30℃の差は小さいので、<b>空気へ逃げる熱が少なくなります</b>。足りない分は汗の蒸発（<b>気化熱</b>）で逃がしますが、湿度が高いと汗が蒸発しにくく、熱が体にたまって「暑い」と感じます。</p>
+<p>つまり「暑い」は、<b>空気から熱をもらっている</b>というより、<b>体の熱を捨てにくい</b>状態なのです。30℃のお湯がぬるいのは、熱いお湯に比べて皮膚の温度変化が小さいからで、長く入っていると体温が上がりやすいのは同じです。</p>
+<p>🔑 <b>つながり：</b>熱は高温→低温へ移動する。温度差が小さいと移動しにくい。</p>`,
+  },
+  q4:{
+    icon:"🧖", short:"サウナ100℃でやけどしない", title:"100℃のサウナでやけどしないのはなぜ？",
+    lead:"100℃のお湯にふれたら大やけど。でも、100℃近いサウナの中に人は何分も入っていられる。同じ100℃なのに、何がちがうのだろう？",
+    options:[
+      "サウナの温度計がまちがっている（本当は低い）",
+      "空気は熱を伝えにくいから",
+      "汗が体を守っているから",
+      "わからない／その他",
+    ],
+    talk:[
+      "100℃のお湯と100℃の空気。手から見ると、何がちがう？",
+      "サウナの中の金属の部分（くぎ・ドアノブ）にさわったらどうなる？",
+      "サウナでは汗をたくさんかく。汗にはどんな役割がある？",
+      "サウナで石に水をかける（ロウリュ）と、急に熱く感じるのはなぜ？",
+    ],
+    keywords:["空気の熱伝導率","熱容量・比熱","気化熱","凝縮熱","ロウリュ"],
+    links:[],
+    sim:"contact",
+    whySeed:"例：「空気は熱を伝えにくい」→ なぜ空気は伝えにくいの？ → 粒子どうしの距離と関係がある？",
+    explain:`<p>やけどするかどうかは、温度だけでなく<b>どれだけの熱が、どれだけ速く皮膚に流れこむか</b>で決まります。</p>
+<ul>
+<li><b>空気は熱を伝えにくい：</b>空気の熱伝導率は水の約1/20。分子どうしの距離が大きく、衝突によるエネルギーの受けわたしが少ないからです。</li>
+<li><b>空気は熱をあまり持っていない：</b>空気は密度が小さく、同じ体積で比べると水の約3500分の1の熱しか持てません。皮膚の近くの空気はすぐ冷やされてしまいます。</li>
+<li><b>汗の気化熱：</b>汗が蒸発するとき皮膚から熱をうばい、表面温度の上昇をおさえます。</li>
+</ul>
+<p>ただし、サウナの中の<b>金属</b>にさわると熱が一気に流れこみ、やけどします。また、ロウリュで水蒸気が増えると、皮膚の上で水蒸気が水にもどるとき<b>凝縮熱</b>を出すため、急に熱く感じます。</p>
+<p>🔑 <b>つながり：</b>②「熱く感じる理由」と同じしくみ。温度が同じでも、熱の伝わりやすさで感じ方は大きく変わる。</p>`,
+  },
+  q5:{
+    icon:"📡", short:"電子レンジのしくみ", title:"電子レンジは、なぜ食べ物を温められるの？",
+    lead:"電子レンジには火もヒーターもないのに、食べ物が温まる。しかも、お皿はあまり熱くならないことも。いったい何が起きている？",
+    options:[
+      "電子レンジの中で火に近い熱が発生している",
+      "電波（マイクロ波）が食べ物の中の粒子を動かしている",
+      "電気が食べ物に直接流れている",
+      "わからない／その他",
+    ],
+    talk:[
+      "食べ物は温まるのに、お皿はあまり熱くならないことがあるのはなぜ？",
+      "冷凍した食品（氷）は、なかなか解けないことがあるのはなぜ？",
+      "乾いた物（紙・空のお皿）と、水分の多い物ではどうちがう？",
+      "①で考えた「熱の正体」と、どうつながる？",
+    ],
+    keywords:["マイクロ波","2.45 GHz","水分子（極性分子）","誘電加熱","熱運動"],
+    links:[],
+    sim:"microwave",
+    whySeed:"例：「マイクロ波で水分子が回転する」→ なぜ水分子は電波で回るの？ → 回転するとなぜ温度が上がるの？",
+    explain:`<p>電子レンジは、<b>マイクロ波</b>（周波数 2.45 GHz の電磁波）を食べ物に当てます。</p>
+<p>水分子は、酸素側がわずかに −、水素側がわずかに ＋ に帯電した<b>極性分子</b>です。マイクロ波の電場は1秒間に約24億5千万回も向きが入れかわるので、水分子はそのたびに向きを変えようとゆさぶられます。ゆさぶられた分子は周りの分子とぶつかり合い、<b>熱運動がはげしくなる＝温度が上がる</b>のです。</p>
+<p>お皿（陶器）や乾いた物には自由に回れる水分子が少ないので温まりにくく、氷は分子がしっかり結びついていて回りにくいため、解けるのに時間がかかります。</p>
+<p>⚠️ <b>うのみにしない！</b>「2.45 GHzは水の共振（固有振動数）に合わせてある」という説明をよく見かけますが、これは正確ではありません。水がもっともよく吸収するのはもっと高い周波数です。2.45 GHzは、食品の奥まで届きやすいことや、電波法で使える周波数帯であることなどから選ばれています。</p>
+<p>🔑 <b>つながり：</b>①「熱の正体＝粒子の運動のエネルギー」を、電磁波を使って直接ふやしている。</p>`,
+  },
+};
+
+const EXTRA = [
+  {ic:"🥄", lv:"★", q:"金属のスプーンと木のスプーン。熱いスープに入れたとき、持つところが熱くなりやすいのはどっち？ なぜ？"},
+  {ic:"🌬️", lv:"★", q:"手に「ハー」と息をかけると温かく、「フー」と吹くと冷たく感じるのはなぜ？"},
+  {ic:"🚲", lv:"★★", q:"自転車の空気入れでたくさん空気を入れると、空気入れの先が熱くなるのはなぜ？"},
+  {ic:"💦", lv:"★★", q:"夏に打ち水（道に水をまく）をすると、すずしくなるのはなぜ？"},
+  {ic:"🫖", lv:"★★", q:"魔法びん（水とう）は、なぜ熱い物は熱いまま、冷たい物は冷たいまま保てるの？"},
+  {ic:"🏔️", lv:"★★", q:"高い山の上ほど気温が低いのはなぜ？ 太陽に近いのに…？"},
+  {ic:"🧊", lv:"★★★", q:"アイスクリームを作るとき、氷に塩を混ぜるとさらに冷たくなるのはなぜ？"},
+  {ic:"🌌", lv:"★★★", q:"温度にはいちばん低い温度（−273℃）があるのに、いちばん高い温度はないと言われるのはなぜ？"},
+];
+
+/* =========================================================
+   状態（ブラウザに自動保存）
+   ========================================================= */
+const KEY = "heat-inquiry-v1";
+let S = load();
+function load(){
+  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d) return Object.assign(blank(), d); }catch(e){}
+  return blank();
+}
+function blank(){ return {group:"", pos:{tab:"intro",step:0}, chosen:null, ans:{}, extra:{}, posts:[], myq:""}; }
+let saveTimer=null;
+function save(){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>localStorage.setItem(KEY, JSON.stringify(S)),200); }
+function A(q){ return S.ans[q] || (S.ans[q] = {}); }
+const esc = s => String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+function filled(v){ return v && String(v).trim().length>0; }
+function stepDone(q,i){
+  const a = S.ans[q]||{};
+  return [
+    () => a.opt!=null || filled(a.predict),
+    () => filled(a.discuss) || filled(a.diff),
+    () => filled(a.research),
+    () => filled(a.why1),
+    () => filled(a.summary),
+  ][i]();
+}
+function qDone(q){ return filled((S.ans[q]||{}).summary); }
+
+/* =========================================================
+   タブと流れ（次へ・戻るの順番）
+   ========================================================= */
+const TABS = [
+  {id:"intro",  label:"はじめに", long:"",            num:"0"},
+  {id:"q1",     label:"熱の正体", long:"とは？",      num:"1", common:true},
+  {id:"q2",     label:"熱く感じる", long:"理由",      num:"2", common:true},
+  {id:"choose", label:"えらんで探究", long:"",        num:"3"},
+  {id:"share",  label:"共有ボード", long:"",          num:"4"},
+  {id:"extra",  label:"もっと考える", long:"",        num:"5"},
+];
+function flow(){
+  const f = [{tab:"intro",step:0}];
+  for(const q of ["q1","q2"]) for(let i=0;i<5;i++) f.push({tab:q,step:i});
+  f.push({tab:"choose",step:-1});
+  if(S.chosen) for(let i=0;i<5;i++) f.push({tab:"choose",step:i});
+  f.push({tab:"share",step:0});
+  f.push({tab:"extra",step:0});
+  return f;
+}
+function idxOf(p){ return flow().findIndex(x=>x.tab===p.tab && x.step===p.step); }
+function labelOf(p){
+  if(p.tab==="intro") return "はじめに";
+  if(p.tab==="share") return "④ 共有ボード";
+  if(p.tab==="extra") return "⑤ もっと考える";
+  if(p.tab==="choose" && p.step===-1) return "③ 問いをえらぶ";
+  const q = p.tab==="choose" ? S.chosen : p.tab;
+  const n = STEP_NAMES[p.step];
+  return `<span class="nq">${QUESTIONS[q].short}：</span>${n.ic}${n.name}`;
+}
+function go(p){
+  S.pos = p; save(); render(); window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* =========================================================
+   描画
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const main = $("#main");
+let simStop = null;
+
+function renderTabs(){
+  $("#tabs").innerHTML = TABS.map(t=>{
+    let done = false;
+    if(t.id==="q1"||t.id==="q2") done = qDone(t.id);
+    if(t.id==="choose") done = ["q3","q4","q5"].some(qDone);
+    if(t.id==="share") done = S.posts.some(p=>p.group===S.group && S.group);
+    const active = S.pos.tab===t.id;
+    return `<button class="tab ${active?"active":""} ${done?"done":""} ${t.common?"common":""}" data-tab="${t.id}">
+      <span class="num"><b>${t.num}</b></span>${t.label}<span class="lbl-long">${t.long}</span></button>`;
+  }).join("");
+}
+document.addEventListener("click", e=>{
+  const t = e.target.closest("[data-tab]");
+  if(t){
+    const id = t.dataset.tab;
+    let step = 0;
+    if(id==="choose") step = S.chosen ? 0 : -1;
+    // 前に見ていた位置があればそこへ
+    if((id==="q1"||id==="q2"||id==="choose") && S.last && S.last[id]!=null) step = S.last[id];
+    if(id==="choose" && !S.chosen) step = -1;
+    go({tab:id, step});
+  }
+});
+
+function render(){
+  if(simStop){ simStop(); simStop=null; }
+  S.last = S.last || {};
+  S.last[S.pos.tab] = S.pos.step;
+  renderTabs();
+  const p = S.pos;
+  if(p.tab==="intro") main.innerHTML = viewIntro();
+  else if(p.tab==="q1"||p.tab==="q2") main.innerHTML = viewQuestion(p.tab, p.step, true);
+  else if(p.tab==="choose") main.innerHTML = (p.step===-1 || !S.chosen) ? viewChoose() : viewQuestion(S.chosen, p.step, false);
+  else if(p.tab==="share") main.innerHTML = viewShare();
+  else if(p.tab==="extra") main.innerHTML = viewExtra();
+  afterRender();
+  renderNav();
+}
+
+function renderNav(){
+  const f = flow();
+  let i = idxOf(S.pos);
+  if(i<0) i=0;
+  const prev = f[i-1], next = f[i+1];
+  const back = $("#backBtn"), nx = $("#nextBtn");
+  back.disabled = !prev;
+  $("#backLbl").innerHTML = prev ? labelOf(prev) : "（ここが最初）";
+  nx.classList.remove("wait");
+  if(S.pos.tab==="choose" && S.pos.step===-1 && !S.chosen){
+    nx.disabled = true; nx.classList.add("wait");
+    $("#nextSmall").textContent = "まず上から";
+    $("#nextLbl").textContent = "問いを1つえらぼう ↑";
+  }else if(!next){
+    nx.disabled = true;
+    $("#nextSmall").textContent = "おつかれさま！";
+    $("#nextLbl").textContent = "ここが最後です";
+  }else{
+    nx.disabled = false;
+    const crossing = next.tab!==S.pos.tab || (S.pos.step===-1);
+    $("#nextSmall").textContent = crossing ? "つぎのテーマへ進む" : "つぎへ";
+    $("#nextLbl").innerHTML = labelOf(next);
+  }
+  back.onclick = ()=> prev && go(prev);
+  nx.onclick = ()=> next && go(next);
+  $("#prog").style.width = (i/(f.length-1)*100)+"%";
+}
+
+/* ---------- はじめに ---------- */
+function viewIntro(){
+  return `
+  <div class="card">
+    <span class="badge">物理基礎 ｜ 熱</span>
+    <h2>「熱」の正体を、自分たちでさぐろう 🔥</h2>
+    <p class="lead">「熱い」「温める」「熱が出る」…。毎日使う言葉なのに、「熱」が何なのか説明できるかな？<br>
+    このサイトでは、<b>予想 → 話し合い → 調べる → なぜ？</b> をくり返して、身のまわりの現象のおくにある<b>原理</b>を見つけます。</p>
+  </div>
+
+  <div class="card">
+    <h3>🧭 すすめ方</h3>
+    <div class="choose-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+      <div class="box info" style="margin:0"><b>① 熱の正体とは？</b><br><span class="hint">全員で考える</span></div>
+      <div class="box info" style="margin:0"><b>② 熱く感じる理由</b><br><span class="hint">全員で考える</span></div>
+      <div class="box talk" style="margin:0"><b>③ えらんで探究</b><br><span class="hint">3つから自由に1つ</span></div>
+      <div class="box good" style="margin:0"><b>④ 共有ボード</b><br><span class="hint">ほかの班と意見交換</span></div>
+      <div class="box" style="margin:0;background:#f3f0ff"><b>⑤ もっと考える</b><br><span class="hint">早く終わったら</span></div>
+    </div>
+    <p>それぞれの問いは、次の5ステップで進みます。</p>
+    <div class="steps">${STEP_NAMES.map(n=>`<div class="step"><span class="s-ic">${n.ic}</span>${n.name}</div>`).join("")}</div>
+  </div>
+
+  <div class="card">
+    <h3>🤝 3つのやくそく</h3>
+    <ol>
+      <li><b>まず自分の予想を書く。</b>まちがっていてOK。理由もいっしょに。</li>
+      <li><b>仲間の意見をよく聞く。</b>自分とちがう意見こそ、考えを深めるチャンス。</li>
+      <li><b>調べたことを、うのみにしない。</b>「それって本当？」「なぜそうなるの？」と問い直そう。</li>
+    </ol>
+    <label class="field">まずは右上に <b>グループ名</b> を入れよう</label>
+    <input type="text" id="groupName2" value="${esc(S.group)}" placeholder="例：3班" maxlength="20" style="max-width:260px">
+    <p class="hint">書いた内容はこの端末のブラウザに自動で保存されます。</p>
+  </div>
+
+  <div class="box talk">
+    <b>準備ができたら、画面の下の <span style="color:var(--hot)">オレンジのボタン「つぎへ →」</span> をおそう！</b><br>
+    <span class="hint">左の灰色のボタン「← もどる」で、いつでも前の画面にもどれます。上のタブから好きな場所にも行けます。</span>
+  </div>`;
+}
+
+/* ---------- 問い（5ステップ） ---------- */
+function stepBar(q, step, tab){
+  return `<div class="steps">${STEP_NAMES.map((n,i)=>`
+    <button class="step ${i===step?"active":""} ${stepDone(q,i)&&i!==step?"done":""}" data-go-step="${i}" data-go-tab="${tab}">
+      <span class="s-ic">${n.ic}</span>${i+1}. ${n.name}</button>`).join("")}</div>`;
+}
+document.addEventListener("click", e=>{
+  const b = e.target.closest("[data-go-step]");
+  if(b) go({tab:b.dataset.goTab, step:+b.dataset.goStep});
+});
+
+function ta(q, key, ph, rows){ return `<textarea data-q="${q}" data-k="${key}" placeholder="${esc(ph)}" ${rows?`style="min-height:${rows*28}px"`:""}>${esc(A(q)[key]||"")}</textarea>`; }
+
+function viewQuestion(q, step, common){
+  const Q = QUESTIONS[q], a = A(q), tab = common ? q : "choose";
+  let head = `
+  <div class="card">
+    <div class="qtitle"><div class="icon">${Q.icon}</div><div>
+      <span class="badge">${common?"全員で考える問い":"えらんだ問い"}</span>
+      <h2>${Q.title}</h2></div></div>
+    <p class="lead">${Q.lead}</p>
+    ${!common?`<button class="btn small sub" data-rechoose>↺ 問いをえらびなおす</button>`:""}
+    ${stepBar(q, step, tab)}
+  </div>`;
+  let body = "";
+  if(step===0){
+    body = `<div class="card">
+      <h3>💭 ステップ1：まず、自分の予想を立てよう</h3>
+      <p class="hint">正解かどうかは気にしない！ 今の自分の考えを書くことが大事。</p>
+      <label class="field">いちばん近いと思うものは？</label>
+      <div class="choices">${Q.options.map((o,i)=>`<button class="choice ${a.opt===i?"sel":""}" data-opt="${i}" data-q="${q}">${"ABCD"[i]}．${o}</button>`).join("")}</div>
+      <label class="field">自分の予想とその理由 <span class="hint">「〜だから〜だと思う」の形で書こう</span></label>
+      ${ta(q,"predict","例：〜だから、〜だと思う。日常で〜ということがあるから。")}
+      <label class="field">予想の自信は？</label>
+      <div class="pill-row">${["😟 ぜんぜん","🤔 少し","🙂 まあまあ","😎 かなり"].map((c,i)=>`<button class="pill ${a.conf===i?"sel":""}" data-conf="${i}" data-q="${q}">${c}</button>`).join("")}</div>
+      <div class="row" style="margin-top:14px"><button class="btn small sub" data-post="予想" data-q="${q}" data-src="predict">📌 予想を共有ボードに貼る</button></div>
+    </div>`;
+  }else if(step===1){
+    body = `<div class="card">
+      <h3>🗣️ ステップ2：グループで話し合おう</h3>
+      <p class="hint">一人ずつ自分の予想と理由を発表しよう。聞く人は「なぜそう思ったの？」と質問してみよう。</p>
+      <div class="box talk"><h4>💬 話し合いのタネ</h4><ul>${Q.talk.map(t=>`<li>${t}</li>`).join("")}</ul></div>
+      <label class="field">自分の予想（ふり返り）</label>
+      <div class="mine">${esc(a.predict||"")}</div>
+      <label class="field">仲間の意見 <span class="hint">だれが・どんな意見だったか</span></label>
+      ${ta(q,"discuss","例：Aさん…〜だと思う。理由は〜。　Bさん…")}
+      <label class="field">自分とちがったところ・「なるほど！」と思ったところ</label>
+      ${ta(q,"diff","例：Bさんの「〜」という考えは思いつかなかった。")}
+      <label class="field">話し合って、自分の予想は？</label>
+      <div class="pill-row">${["変わらない","少し変わった","大きく変わった"].map((c,i)=>`<button class="pill ${a.change===i?"sel":""}" data-change="${i}" data-q="${q}">${c}</button>`).join("")}</div>
+      <label class="field">グループで「ここを調べたい！」と決めたこと</label>
+      ${ta(q,"plan","例：〜が本当かどうか調べる。〜と〜のちがいを調べる。",2)}
+    </div>`;
+  }else if(step===2){
+    body = `<div class="card">
+      <h3>🔍 ステップ3：自分で調べよう</h3>
+      <p class="hint">教科書・資料集・インターネット・下の実験ツールを使って調べよう。</p>
+      <div class="box info"><h4>🔑 調べるときのキーワード</h4>${Q.keywords.map(k=>`<span class="kw">${k}</span>`).join("")}
+        ${Q.links.length?`<h4 style="margin-top:10px">🔗 参考になるサイト</h4><ul>${Q.links.map(l=>`<li><a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a></li>`).join("")}</ul>`:""}
+      </div>
+      ${simHTML(Q.sim, q)}
+      <label class="field">調べてわかったこと <span class="hint">どこで調べたか（出典）も書こう</span></label>
+      ${ta(q,"research","わかったこと：\n\n出典（本・サイト名）：")}
+      <div class="box good checklist"><h4>🧐 うのみにしないチェック</h4>
+        ${["だれが書いた情報か（出典）を確かめた","2つ以上の情報を比べた（食いちがいはない？）","自分の言葉で説明できる","日常の現象にあてはめて、つじつまが合うか確かめた","まだ「なぜ？」が残っているところを見つけた"].map((c,i)=>`
+        <label><input type="checkbox" data-chk="${i}" data-q="${q}" ${(a.chk||[])[i]?"checked":""}> ${c}</label>`).join("")}
+      </div>
+      <div class="row"><button class="btn small sub" data-post="発見" data-q="${q}" data-src="research">📌 わかったことを共有ボードに貼る</button></div>
+    </div>`;
+  }else if(step===3){
+    body = `<div class="card">
+      <h3>❓ ステップ4：「なぜ？」を深めよう</h3>
+      <p class="hint">調べた答えで終わりにしない！ その答えに「なぜ？」をくり返して、もっと奥にある原理へもぐろう。</p>
+      <div class="box info"><b>🪜 なぜ？のはしごの例</b><br>${Q.whySeed}</div>
+      <label class="field">調べてわかったこと（ふり返り）</label>
+      <div class="mine">${esc(a.research||"")}</div>
+      <div class="why-ladder">
+        <div class="rung"><label class="field">なぜ？① <span class="hint">わかったことに「なぜ？」をつけると…</span></label>${ta(q,"why1","なぜ〜なのか？ → 考えたこと・調べたこと",3)}</div>
+        <div class="rung"><label class="field">さらに、なぜ？② <span class="hint">①の答えに、もう一度「なぜ？」</span></label>${ta(q,"why2","なぜ〜なのか？ → 考えたこと・調べたこと",3)}</div>
+        <div class="rung"><label class="field">もっと、なぜ？③ <span class="hint">ここまで来たらすごい！</span></label>${ta(q,"why3","なぜ〜なのか？",3)}</div>
+      </div>
+      <label class="field">まだわからないこと・新しく生まれた疑問</label>
+      ${ta(q,"newq","例：〜はどうなっているんだろう？",2)}
+      <div class="row"><button class="btn small sub" data-post="なぜ" data-q="${q}" data-src="newq">📌 疑問を共有ボードに貼る（ほかの班に聞いてみよう）</button></div>
+    </div>`;
+  }else{
+    const unlocked = filled(a.summary) && a.summary.trim().length>=15;
+    body = `<div class="card">
+      <h3>📝 ステップ5：自分の言葉でまとめよう</h3>
+      <div class="box info"><b>まとめのポイント</b>
+        <ul><li>「〜だから〜」と<b>原理（しくみ）</b>で説明できているか</li>
+        <li>はじめの予想とくらべて、何がわかったか</li>
+        <li>日常の現象と結びつけられているか</li></ul></div>
+      <label class="field">はじめの予想</label>
+      <div class="mine">${a.opt!=null?esc("ABCD"[a.opt]+"．"+Q.options[a.opt])+"\n":""}${esc(a.predict||"")}</div>
+      <label class="field">わかったこと（まとめ） <span class="hint">15文字以上で書くと「先生の解説」が開きます</span></label>
+      ${ta(q,"summary","「" + Q.title + "」の答えは、〜。なぜなら〜。")}
+      <label class="field">予想とくらべて</label>
+      <div class="pill-row">${["予想どおり！","半分あってた","予想とちがった！"].map((c,i)=>`<button class="pill ${a.result===i?"sel":""}" data-result="${i}" data-q="${q}">${c}</button>`).join("")}</div>
+      <div class="row" style="margin-top:14px"><button class="btn small sub" data-post="発見" data-q="${q}" data-src="summary">📌 まとめを共有ボードに貼る</button></div>
+    </div>
+    <div class="card ${unlocked?"":"locked"}" id="explainCard">
+      <h3>👩‍🏫 先生の解説 ${unlocked?"":"🔒"}</h3>
+      ${unlocked?`<details><summary>ひらいて自分のまとめとくらべよう</summary>${Q.explain}
+        <div class="box talk"><b>くらべてみよう：</b>自分のまとめに足りなかったことは？ 解説にも「なぜ？」と思うところはない？</div>
+        ${ta(q,"compare","例：〜が足りなかった。解説の〜はなぜ？",2)}</details>`
+      :`<p class="hint">まとめを書くと読めるようになります。</p>`}
+    </div>`;
+  }
+  return head + body;
+}
+
+/* ---------- 問いをえらぶ ---------- */
+function viewChoose(){
+  const cards = ["q3","q4","q5"].map(q=>{
+    const Q = QUESTIONS[q];
+    let st = qDone(q) ? `<span style="color:var(--good)">✓ まとめ完了</span>` :
+      (S.ans[q] && Object.keys(S.ans[q]).length ? `<span style="color:var(--warn)">… とちゅう</span>` : `<span style="color:var(--muted)">まだ</span>`);
+    return `<button class="qcard" data-choose="${q}"><div class="icon">${Q.icon}</div><h3>${Q.title}</h3><p>${Q.lead}</p><div class="st">${st}</div></button>`;
+  }).join("");
+  const base = (qDone("q1")&&qDone("q2")) ? "" :
+    `<div class="box talk">💡 ①「熱の正体」と②「熱く感じる理由」をまとめてから進むと、ここでの探究がぐっとラクになるよ。<br>
+     <span class="hint">①②でわかった原理が、どの問いにもかくれています。</span></div>`;
+  return `<div class="card">
+    <span class="badge">③ えらんで探究</span>
+    <h2>次の3つから、考えたい問いを1つえらぼう</h2>
+    <p class="lead">①②でわかった「熱の正体」と「熱く感じるしくみ」を使って、身のまわりのふしぎを説明してみよう。<br>
+    グループで同じ問いでも、ちがう問いでもOK。早く終わったら、ほかの問いにもチャレンジ！</p>
+    ${base}
+    <div class="choose-grid">${cards}</div>
+  </div>`;
+}
+
+/* ---------- 共有ボード ---------- */
+let boardFilter = "all";
+function viewShare(){
+  const qs = Object.entries(QUESTIONS);
+  const posts = S.posts.filter(p=>boardFilter==="all"||p.q===boardFilter).sort((a,b)=>b.t-a.t);
+  return `<div class="card">
+    <span class="badge">④ 共有ボード</span>
+    <h2>ほかのグループと意見を共有しよう 📌</h2>
+    <p class="lead">予想・発見・疑問を付せんのように貼って、ほかの班の考えとくらべよう。<br>
+    「なるほど」「なぜ？」ボタンでリアクションして、気になる意見の班には直接質問しに行こう！</p>
+  </div>
+
+  <div class="card">
+    <h3>✏️ 付せんを書く</h3>
+    <div class="row">
+      <select id="pType" style="padding:8px;border-radius:10px;border:2px solid var(--line)">
+        <option value="予想">💭 予想</option><option value="発見">💡 発見・まとめ</option><option value="なぜ">❓ なぜ？・疑問</option><option value="質問">🙋 ほかの班への質問</option>
+      </select>
+      <select id="pQ" style="padding:8px;border-radius:10px;border:2px solid var(--line)">
+        ${qs.map(([k,Q])=>`<option value="${k}">${Q.icon} ${Q.short}</option>`).join("")}<option value="other">🌱 その他</option>
+      </select>
+    </div>
+    <textarea id="pText" placeholder="ここに書く（例：金属がつめたいのは〜だからだと思う）" style="margin-top:8px;min-height:70px"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn" id="pAdd">📌 ボードに貼る</button>
+      <span class="hint">グループ名：<b>${esc(S.group)||"（未入力：右上で入力してね）"}</b></span></div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h3 style="margin:0">🗂️ みんなのボード（${S.posts.length}枚）</h3>
+    </div>
+    <div class="filters">
+      <button class="pill ${boardFilter==="all"?"sel":""}" data-filter="all">すべて</button>
+      ${qs.map(([k,Q])=>`<button class="pill ${boardFilter===k?"sel":""}" data-filter="${k}">${Q.icon} ${Q.short}</button>`).join("")}
+      <button class="pill ${boardFilter==="other"?"sel":""}" data-filter="other">🌱 その他</button>
+    </div>
+    <div class="board">${posts.length? posts.map(postHTML).join("") : `<p class="hint">まだ付せんがありません。</p>`}</div>
+  </div>
+
+  <div class="card">
+    <h3>🔄 ほかのグループの端末とやりとりする</h3>
+    <p class="hint">このボードは各端末に保存されます。<b>共有コード</b>を使うと、ほかの班の付せんを自分のボードに取りこめます。<br>
+    コードは Google Classroom / Teams のチャットなどに貼り付けて交換しよう。先生の端末（プロジェクター）に全班のコードを集めると、クラス全体のボードになります。</p>
+    <div class="row">
+      <button class="btn cool small" id="mkCode">① 自分の班の共有コードを作る（コピー）</button>
+      <button class="btn cool small" id="mkAll">全部の付せんをコード化（先生用）</button>
+    </div>
+    <textarea id="codeOut" readonly style="margin-top:8px;min-height:60px;font-size:12px;display:none"></textarea>
+    <label class="field">② ほかの班のコードを貼り付けて読みこむ <span class="hint">いくつか続けて貼ってもOK</span></label>
+    <textarea id="codeIn" placeholder="HEAT: で始まるコードをここに貼り付け" style="min-height:60px;font-size:12px"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="btn small" id="readCode">読みこむ</button>
+      <button class="btn small sub" id="dlFile">ファイルに保存</button>
+      <label class="btn small sub" style="display:inline-block">ファイルを読みこむ<input type="file" id="ulFile" accept=".json" hidden></label>
+      <button class="btn small sub" id="copyText">テキストでコピー（Classroom投稿用）</button>
+    </div>
+  </div>`;
+}
+const TYPE_IC = {"予想":"💭 予想","発見":"💡 発見","なぜ":"❓ なぜ？","質問":"🙋 質問"};
+function postHTML(p){
+  const Q = QUESTIONS[p.q];
+  const mine = p.group===S.group;
+  const r = p.r||{};
+  return `<div class="post t-${p.type}">
+    ${mine?`<button class="del" data-del="${p.id}" title="けす">✕</button>`:""}
+    <div class="meta"><span class="who">${esc(p.group||"名無し")}</span><span>${TYPE_IC[p.type]||""}</span></div>
+    <div class="meta"><span>${Q?Q.icon+" "+Q.short:"🌱 その他"}</span></div>
+    <div class="txt">${esc(p.text)}</div>
+    <div class="react">
+      <button data-react="good" data-id="${p.id}">👍 なるほど ${r.good||0}</button>
+      <button data-react="why" data-id="${p.id}">❓ なぜ？ ${r.why||0}</button>
+      <button data-react="same" data-id="${p.id}">🤝 同じ考え ${r.same||0}</button>
+    </div></div>`;
+}
+function addPost(type,q,text){
+  if(!filled(text)){ toast("先に内容を書いてね"); return false; }
+  if(!filled(S.group)){ toast("右上にグループ名を入れてね"); $("#groupName").focus(); return false; }
+  S.posts.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), group:S.group.trim(), type, q, text:text.trim(), t:Date.now(), r:{}});
+  save(); renderTabs(); return true;
+}
+// 共有コード
+function enc(obj){ const b = new TextEncoder().encode(JSON.stringify(obj)); let s=""; b.forEach(x=>s+=String.fromCharCode(x)); return "HEAT:"+btoa(s); }
+function dec(code){ const s = atob(code.replace(/^HEAT:/,"").trim()); const b = Uint8Array.from(s,c=>c.charCodeAt(0)); return JSON.parse(new TextDecoder().decode(b)); }
+function mergePosts(list){
+  let n=0;
+  for(const p of list){
+    if(!p||!p.id||typeof p.text!=="string") continue;
+    const ex = S.posts.find(x=>x.id===p.id);
+    if(!ex){ S.posts.push({id:String(p.id),group:String(p.group||""),type:String(p.type||"発見"),q:String(p.q||"other"),text:p.text,t:+p.t||Date.now(),r:p.r||{}}); n++; }
+    else { for(const k of ["good","why","same"]) ex.r[k] = Math.max(ex.r[k]||0,(p.r||{})[k]||0); }
+  }
+  save(); return n;
+}
+async function copy(t){ try{ await navigator.clipboard.writeText(t); return true; }catch(e){ return false; } }
+
+/* ---------- もっと考える ---------- */
+let openX = null;
+function viewExtra(){
+  const others = ["q3","q4","q5"].filter(q=>!qDone(q));
+  return `<div class="card">
+    <span class="badge">⑤ 早く終わったら</span>
+    <h2>もっと考えよう 🌱</h2>
+    <p class="lead">ここまでで見つけた原理（熱＝粒子の運動のエネルギー、熱は温度差で移動する、伝わりやすさのちがい）を使って、新しい問いに挑戦しよう。</p>
+    ${others.length?`<div class="box talk">③でえらばなかった問いもあるよ：
+      ${others.map(q=>`<button class="btn small sub" data-choose="${q}" style="margin:4px">${QUESTIONS[q].icon} ${QUESTIONS[q].short}</button>`).join("")}</div>`:""}
+  </div>
+  <div class="card">
+    <h3>🎯 チャレンジ問題 <span class="hint">★が多いほどむずかしい</span></h3>
+    <div class="extra-grid">${EXTRA.map((x,i)=>{
+      const a = S.extra[i]||{}; const done = filled(a.why);
+      return `<div class="xq ${openX===i?"open":""}">
+        <button class="xh" data-x="${i}"><span class="ic">${x.ic}</span><span>${x.q}</span><span class="lv">${done?"✓ ":""}${x.lv}</span></button>
+        ${openX===i?`
+        <label class="field">💭 予想</label><textarea data-x-i="${i}" data-x-k="predict" placeholder="〜だから〜だと思う">${esc(a.predict||"")}</textarea>
+        <label class="field">🔍 調べた・話し合ったこと</label><textarea data-x-i="${i}" data-x-k="res">${esc(a.res||"")}</textarea>
+        <label class="field">❓ 原理で説明すると？（①②のどの考えが使える？）</label><textarea data-x-i="${i}" data-x-k="why">${esc(a.why||"")}</textarea>
+        <div class="row" style="margin-top:8px"><button class="btn small sub" data-xpost="${i}">📌 共有ボードに貼る</button></div>`:""}
+      </div>`;}).join("")}</div>
+  </div>
+  <div class="card">
+    <h3>🧪 自分で問いをつくろう</h3>
+    <p class="hint">身のまわりで「熱」に関係しそうなふしぎを見つけて、問いにしてみよう。ほかの班に出題してもOK！</p>
+    <textarea id="myq" placeholder="例：冬に金属のドアノブで静電気が…はちがうか。じゃあ、〜はなぜ？">${esc(S.myq||"")}</textarea>
+    <div class="row" style="margin-top:8px"><button class="btn small" id="myqPost">📌 問いを共有ボードに出題する</button></div>
+  </div>
+  <div class="card">
+    <h3>📄 今日の学習をふり返る</h3>
+    <div class="row"><button class="btn small sub" id="printBtn">🖨️ 自分の記録を印刷・PDF保存</button>
+    <button class="btn small sub" id="resetBtn" style="color:#c92a2a;border-color:#c92a2a">🗑️ この端末の記録をすべて消す</button></div>
+  </div>`;
+}
+
+/* =========================================================
+   シミュレーション
+   ========================================================= */
+function simHTML(type, q){
+  if(type==="particles") return `<div class="sim"><h4>🧪 実験ツール：粒子の動きを見てみよう</h4>
+    <div class="pill-row" style="margin-bottom:8px"><button class="pill sel" data-pmode="one">温度を変える</button><button class="pill" data-pmode="two">熱い物と冷たい物をくっつける</button><button class="pill" data-pmode="rub">こする（仕事をする）</button></div>
+    <canvas id="cv" width="800" height="340"></canvas>
+    <div class="ctrl" id="pctrl"></div>
+    <div class="note">● 色は粒子の速さ（青＝おそい、赤＝速い）。見やすくするため、温度による速さの差を実際より強調しています。本物の粒子は見えないくらい小さく、数もずっと多いです。</div></div>`;
+  if(type==="contact") return `<div class="sim"><h4>🧪 実験ツール：さわった瞬間、皮膚は何℃になる？</h4>
+    <div class="ctrl"><span>さわる物：</span><span class="pill-row" id="mats"></span></div>
+    <div class="ctrl"><span>物の温度：</span><input type="range" id="objT" min="-20" max="150" value="${q==="q4"?100:20}"><span class="big" id="objTv"></span></div>
+    <canvas id="cv" width="800" height="200" style="margin-top:8px"></canvas>
+    <div class="ctrl"><span class="readout">ふれた瞬間の皮膚の表面温度：</span><span class="big" id="skinT"></span><span id="feel" style="font-weight:800"></span></div>
+    <div class="mrow"><span>熱の移動のはげしさ</span><div class="meter"><i id="flux"></i></div><span id="fluxv"></span></div>
+    <div class="note">手の皮膚の温度は34℃とします。物の「熱の伝わりやすさ（熱浸透率）」から、ふれた瞬間の皮膚表面の温度を計算するモデルです（実際は汗や時間でも変わります）。</div></div>`;
+  if(type==="body") return `<div class="sim"><h4>🧪 実験ツール：体の熱のゆくえ（安静時）</h4>
+    <div class="ctrl"><span>気温</span><input type="range" id="airT" min="10" max="40" value="30"><span class="big" id="airTv"></span>
+      <span>湿度</span><input type="range" id="hum" min="10" max="100" value="60"><span class="big" id="humv"></span></div>
+    <div class="mrow"><span>🔥 体がつくる熱</span><div class="meter"><i id="m1" style="background:#ff922b"></i></div><span id="v1"></span></div>
+    <div class="mrow"><span>🌬️ 温度差で逃げる熱</span><div class="meter"><i id="m2" style="background:#4dabf7"></i></div><span id="v2"></span></div>
+    <div class="mrow"><span>💦 汗で逃がせる熱(最大)</span><div class="meter"><i id="m3" style="background:#63e6be"></i></div><span id="v3"></span></div>
+    <div class="box" id="verdict" style="background:#2c3342;margin-top:10px"></div>
+    <div class="note">皮膚34℃・服を着て安静にしているときの、おおまかな目安のモデルです（数値は概算）。</div></div>`;
+  if(type==="microwave") return `<div class="sim"><h4>🧪 実験ツール：マイクロ波と水分子</h4>
+    <div class="ctrl"><span class="pill-row"><button class="pill sel" data-mw="water">💧 水（液体）</button><button class="pill" data-mw="ice">🧊 氷</button><button class="pill" data-mw="dish">🍽️ お皿（水が少ない）</button></span>
+      <button class="btn small" id="mwOn">▶ 電子レンジ ON</button><button class="btn small sub" id="mwReset">リセット</button></div>
+    <canvas id="cv" width="800" height="320" style="margin-top:8px"></canvas>
+    <div class="mrow"><span>🌡️ 温度上昇</span><div class="meter"><i id="mwT" style="background:linear-gradient(90deg,#4dabf7,#ff6b6b)"></i></div><span id="mwTv"></span></div>
+    <div class="note">矢印は電場の向き。本物は1秒間に約24億5千万回向きが変わります（ここではゆっくり表示）。<span style="color:#ff8787">O(−)</span> と <span style="color:#fff">H(＋)</span> で水分子を表しています。</div></div>`;
+  return "";
+}
+function startSim(type){
+  const cv = document.getElementById("cv"); if(!cv) return;
+  if(type==="particles") return simParticles(cv);
+  if(type==="contact") return simContact(cv);
+  if(type==="body") return simBody();
+  if(type==="microwave") return simMicrowave(cv);
+}
+function speedColor(v, vmax){ const t=Math.max(0,Math.min(1,v/vmax)); const h = 220 - 220*t; return `hsl(${h},90%,${55+10*t}%)`; }
+
+function simParticles(cv){
+  const ctx = cv.getContext("2d"), W=cv.width, H=cv.height, R=7;
+  let mode="one", ps=[], wallE=0, Tset=40, raf, rubbing=false, rubWork=0;
+  const ctrl = document.getElementById("pctrl");
+  const T2v = T => 3*Math.pow((T+273)/293,1.5); // 温度→速さ（見やすくするため差を強調）
+  function spawn(n, x0,x1, T){
+    for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, s=T2v(T)*(0.6+Math.random()*0.8);
+      ps.push({x:x0+R+Math.random()*(x1-x0-2*R), y:R+Math.random()*(H-2*R-(mode==="rub"?30:0))+(mode==="rub"?30:0), vx:Math.cos(a)*s, vy:Math.sin(a)*s}); }
+  }
+  function setup(){
+    ps=[];
+    if(mode==="one"){ spawn(70,0,W,Tset);
+      ctrl.innerHTML=`<span>温度</span><input type="range" id="tset" min="-200" max="200" value="${Tset}"><span class="big" id="tv">${Tset}℃</span><span class="readout" id="kv"></span>`;
+      document.getElementById("tset").oninput=e=>{ const nT=+e.target.value; const f=T2v(nT)/T2v(Tset); Tset=nT; ps.forEach(p=>{p.vx*=f;p.vy*=f;}); document.getElementById("tv").textContent=Tset+"℃"; };
+    }else if(mode==="two"){ spawn(40,0,W/2-4,90); spawn(40,W/2+4,W,0); wallE=0;
+      ctrl.innerHTML=`<span class="readout">左の平均の速さ：<b id="lv"></b>　右の平均の速さ：<b id="rv"></b></span><button class="btn small" id="again">もう一度</button>`;
+      document.getElementById("again").onclick=setup;
+    }else{ spawn(60,0,W,20); rubWork=0;
+      ctrl.innerHTML=`<button class="btn small" id="rubBtn">👆 おしている間こする</button><span class="readout">こすった回数：<b id="rw">0</b>　平均の速さ：<b id="av"></b></span><button class="btn small sub" id="again">リセット</button>`;
+      const b=document.getElementById("rubBtn");
+      const on=e=>{rubbing=true;e.preventDefault();}, off=()=>rubbing=false;
+      b.onpointerdown=on; b.onpointerup=off; b.onpointerleave=off;
+      document.getElementById("again").onclick=setup;
+    }
+  }
+  document.querySelectorAll("[data-pmode]").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll("[data-pmode]").forEach(x=>x.classList.toggle("sel",x===b)); mode=b.dataset.pmode; setup(); });
+  setup();
+  let plateX=0, plateDir=1;
+  function step(){
+    const top = mode==="rub"?30:0;
+    for(const p of ps){ p.x+=p.vx; p.y+=p.vy;
+      if(p.x<R){p.x=R;p.vx=Math.abs(p.vx);} if(p.x>W-R){p.x=W-R;p.vx=-Math.abs(p.vx);}
+      if(p.y>H-R){p.y=H-R;p.vy=-Math.abs(p.vy);}
+      if(p.y<top+R){ p.y=top+R; p.vy=Math.abs(p.vy);
+        if(mode==="rub"&&rubbing){ p.vx += plateDir*0.9*Math.random(); p.vy += 0.5*Math.random(); rubWork++; } }
+      if(mode==="two"){ // 仕切り（熱を通す壁）
+        const left = p.x < W/2;
+        if(left && p.x>W/2-4-R){ p.x=W/2-4-R; exchange(p); p.vx=-Math.abs(p.vx);}
+        if(!left && p.x<W/2+4+R){ p.x=W/2+4+R; exchange(p); p.vx=Math.abs(p.vx);}
+      }
+    }
+    // 粒子どうしの衝突（弾性衝突）
+    for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){
+      const a=ps[i],b=ps[j],dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;
+      if(d2<4*R*R&&d2>0){ const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,rv=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
+        if(rv>0){ a.vx-=rv*nx;a.vy-=rv*ny;b.vx+=rv*nx;b.vy+=rv*ny; }
+        const ov=(2*R-d)/2; a.x-=nx*ov;a.y-=ny*ov;b.x+=nx*ov;b.y+=ny*ov; }
+    }
+  }
+  function exchange(p){ // 壁と粒子のエネルギー交換（全体のエネルギーは保存）
+    const Cw=6, k=0.12, ke=Math.max(1e-4,(p.vx*p.vx+p.vy*p.vy)/2), Tw=wallE/Cw;
+    if(p.vx===0&&p.vy===0){ p.vx=0.01; }
+    const nke = Math.max(0.01, ke + k*(Tw-ke)); wallE -= (nke-ke);
+    const f=Math.sqrt(nke/ke); p.vx*=f; p.vy*=f;
+  }
+  function avg(arr){ return arr.length? arr.reduce((s,p)=>s+Math.hypot(p.vx,p.vy),0)/arr.length : 0; }
+  function draw(){
+    ctx.fillStyle="#11151c"; ctx.fillRect(0,0,W,H);
+    if(mode==="two"){ ctx.fillStyle="#868e96"; ctx.fillRect(W/2-4,0,8,H);
+      ctx.fillStyle="#ffffff88"; ctx.font="16px sans-serif"; ctx.fillText("熱い物（はじめ 90℃）",12,22); ctx.fillText("冷たい物（はじめ 0℃）",W/2+14,22); }
+    if(mode==="rub"){ plateX=(plateX+(rubbing?6:0)*plateDir); if(Math.abs(plateX)>40) plateDir*=-1;
+      ctx.fillStyle=rubbing?"#ffa94d":"#495057"; ctx.fillRect(W/2-200+plateX,0,400,26);
+      ctx.fillStyle="#fff"; ctx.font="15px sans-serif"; ctx.fillText(rubbing?"ゴシゴシ…！":"手（ボタンをおすとこする）",W/2-80+plateX,18); }
+    const vmax = 6.5;
+    for(const p of ps){ ctx.beginPath(); ctx.arc(p.x,p.y,R,0,Math.PI*2); ctx.fillStyle=speedColor(Math.hypot(p.vx,p.vy),vmax); ctx.fill(); }
+    if(mode==="one"){ const k=document.getElementById("kv"); if(k) k.textContent = "平均の速さ："+avg(ps).toFixed(2); }
+    if(mode==="two"){ const l=document.getElementById("lv"), r=document.getElementById("rv");
+      if(l){ l.textContent=avg(ps.filter(p=>p.x<W/2)).toFixed(2); r.textContent=avg(ps.filter(p=>p.x>W/2)).toFixed(2); } }
+    if(mode==="rub"){ const a=document.getElementById("av"),w=document.getElementById("rw"); if(a){a.textContent=avg(ps).toFixed(2); w.textContent=Math.floor(rubWork/10);} }
+  }
+  function loop(){ step(); draw(); raf=requestAnimationFrame(loop); }
+  loop();
+  return ()=>cancelAnimationFrame(raf);
+}
+
+const MATS = [
+  {id:"metal", name:"🔩 鉄", e:16000, col:"#adb5bd"},
+  {id:"water", name:"💧 水・お湯", e:1600, col:"#4dabf7"},
+  {id:"plastic", name:"🧴 プラスチック", e:600, col:"#e599f7"},
+  {id:"wood", name:"🪵 木", e:380, col:"#c08a5a"},
+  {id:"foam", name:"📦 発泡スチロール", e:40, col:"#f1f3f5"},
+  {id:"air", name:"🌫️ 空気", e:5.6, col:"#a5d8ff"},
+];
+function simContact(cv){
+  const ctx=cv.getContext("2d"),W=cv.width,H=cv.height, eSkin=1100, Tskin=34;
+  let mat = MATS[0], raf, phase=0;
+  const mats=document.getElementById("mats");
+  mats.innerHTML = MATS.map((m,i)=>`<button class="pill ${i===0?"sel":""}" data-mat="${i}">${m.name}</button>`).join("");
+  mats.onclick=e=>{const b=e.target.closest("[data-mat]"); if(!b)return; mat=MATS[+b.dataset.mat]; mats.querySelectorAll(".pill").forEach(x=>x.classList.toggle("sel",x===b)); upd();};
+  const slider=document.getElementById("objT"); slider.oninput=upd;
+  let Tc=0, flux=0, To=0;
+  function upd(){
+    To=+slider.value; document.getElementById("objTv").textContent=To+"℃";
+    Tc=(eSkin*Tskin+mat.e*To)/(eSkin+mat.e);
+    flux=(To-Tskin)*eSkin*mat.e/(eSkin+mat.e);
+    document.getElementById("skinT").textContent=Tc.toFixed(1)+"℃";
+    let f,c;
+    if(Tc>=60){f="🔥 やけど危険！";c="#ff6b6b";} else if(Tc>=45){f="😣 熱い・痛い";c="#ff922b";}
+    else if(Tc>=37){f="♨️ あたたかい";c="#ffd43b";} else if(Tc>=30){f="🙂 ほぼ何も感じない";c="#cfd6e2";}
+    else if(Tc>=15){f="❄️ つめたい";c="#74c0fc";} else {f="🥶 とてもつめたい・痛い";c="#4dabf7";}
+    const fe=document.getElementById("feel"); fe.textContent=f; fe.style.color=c;
+    const mx = 110*16000*1100/17100;
+    const w = Math.min(100, Math.abs(flux)/mx*100);
+    const fl=document.getElementById("flux"); fl.style.width=Math.max(1,w)+"%"; fl.style.background= flux>=0?"#ff6b6b":"#4dabf7";
+    document.getElementById("fluxv").textContent = Math.abs(flux)<1?"ほぼ0":(flux>0?"物→手":"手→物");
+  }
+  function draw(){
+    phase+=0.04; ctx.fillStyle="#11151c"; ctx.fillRect(0,0,W,H);
+    // 手
+    ctx.fillStyle="#f8c9a0"; ctx.beginPath(); ctx.roundRect(40,40,280,120,30); ctx.fill();
+    ctx.fillStyle="#5c3d2e"; ctx.font="bold 20px sans-serif"; ctx.fillText("✋ 手（34℃）",100,108);
+    // 物
+    ctx.fillStyle=mat.col; ctx.globalAlpha= mat.id==="air"?0.35:1; ctx.fillRect(W-330,30,290,140); ctx.globalAlpha=1;
+    ctx.fillStyle="#1f2430"; ctx.font="bold 20px sans-serif"; ctx.fillText(mat.name.replace(/^\S+\s/,"")+`（${To}℃）`,W-300,108);
+    // 矢印（熱の流れ）
+    const n = Math.min(12, Math.round(Math.abs(flux)/9000*12+ (Math.abs(flux)>1?1:0)));
+    const dir = flux>0?-1:1;
+    for(let i=0;i<n;i++){
+      const t=((phase*(0.6+Math.abs(flux)/40000))+i/n)%1;
+      const x = dir>0 ? 330+t*(W-680) : W-350-t*(W-680);
+      const y = 60+ (i%4)*28;
+      ctx.fillStyle = flux>0?"#ff6b6b":"#74c0fc"; ctx.globalAlpha = Math.sin(t*Math.PI);
+      ctx.beginPath(); ctx.moveTo(x+12*dir,y); ctx.lineTo(x-8*dir,y-8); ctx.lineTo(x-8*dir,y+8); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    ctx.fillStyle="#cfd6e2"; ctx.font="15px sans-serif";
+    ctx.fillText(Math.abs(flux)<1?"熱はほとんど移動しない":(flux>0?"熱：物 → 手":"熱：手 → 物"), W/2-70, 190);
+    raf=requestAnimationFrame(draw);
+  }
+  upd(); draw();
+  return ()=>cancelAnimationFrame(raf);
+}
+
+function simBody(){
+  const a=document.getElementById("airT"), h=document.getElementById("hum");
+  const ps = T=>0.6108*Math.exp(17.27*T/(T+237.3)); // 飽和水蒸気圧 kPa
+  function upd(){
+    const T=+a.value, RH=+h.value/100;
+    document.getElementById("airTv").textContent=T+"℃"; document.getElementById("humv").textContent=h.value+"%";
+    const make=100, conv=9*(34-T), evap=Math.max(0,30*(ps(34)-RH*ps(T)));
+    const sc=v=>Math.max(0,Math.min(100,v/220*100));
+    document.getElementById("m1").style.width=sc(make)+"%"; document.getElementById("v1").textContent=make+" W";
+    document.getElementById("m2").style.width=sc(conv)+"%"; document.getElementById("v2").textContent=(conv<0?"もらう ":"")+Math.abs(Math.round(conv))+" W";
+    document.getElementById("m2").style.background= conv<0?"#ff6b6b":"#4dabf7";
+    document.getElementById("m3").style.width=sc(evap)+"%"; document.getElementById("v3").textContent=Math.round(evap)+" W";
+    const need=make-conv; let msg;
+    if(need<=0) msg=`😌 <b>温度差だけで熱を十分に逃がせる。</b>汗をかかなくてよい（${conv>make*1.6?"寒く感じる":"快適〜すずしい"}）。`;
+    else if(evap>=need*1.3) msg=`😅 <b>温度差だけでは ${Math.round(need)} W 足りない。</b>汗の蒸発でおぎなえるので、汗をかけば体温を保てる。でも「暑い」と感じる。`;
+    else if(evap>=need) msg=`🥵 <b>汗をフル回転させて、やっと熱を逃がせる。</b>とても暑い！`;
+    else msg=`🚨 <b>熱を逃がしきれず、体に熱がたまっていく！</b>熱中症の危険。${conv<0?"空気から熱をもらってしまっている。":"湿度が高く汗が蒸発しにくい。"}`;
+    document.getElementById("verdict").innerHTML=msg;
+  }
+  a.oninput=upd; h.oninput=upd; upd();
+  return null;
+}
+
+function simMicrowave(cv){
+  const ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
+  let kind="water", on=false, t=0, heat=0, raf, ms=[];
+  function setup(){
+    ms=[]; heat=0; t=0;
+    const cols=10, rows=5;
+    for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+      const isW = kind!=="dish" || Math.random()<0.12;
+      const base = kind==="ice" ? ((i+j)%2?0.9:-0.9)+Math.PI/2 : Math.random()*Math.PI*2;
+      ms.push({x:80+i*(W-140)/(cols-1), y:50+j*(H-90)/(rows-1), a:base, base, w:0, water:isW, jx:0, jy:0});
+    }
+  }
+  document.querySelectorAll("[data-mw]").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll("[data-mw]").forEach(x=>x.classList.toggle("sel",x===b)); kind=b.dataset.mw; setup(); });
+  const onb=document.getElementById("mwOn");
+  onb.onclick=()=>{ on=!on; onb.textContent = on?"⏸ 電子レンジ OFF":"▶ 電子レンジ ON"; };
+  document.getElementById("mwReset").onclick=setup;
+  setup();
+  function loop(){
+    t+=1; const E = on ? Math.cos(t*0.12) : 0; // 電場（横向き）
+    let gain=0;
+    for(const m of ms){
+      if(!m.water) continue;
+      // 双極子（O→Hの向きを a とする。Hの側が＋）: ＋側を電場の向きへ
+      let torque = -0.06*E*Math.sin(m.a); // ＋側(H)を電場の向きへ向けようとする
+      if(kind==="ice") torque += -0.05*Math.sin(m.a-m.base); // 結晶に固定
+      m.w += torque;
+      const damp = kind==="ice"?0.25:0.08;
+      gain += damp*m.w*m.w; m.w*=1-damp; m.a+=m.w;
+    }
+    heat += gain*3;
+    const amp = Math.min(6, heat*0.05);
+    for(const m of ms){ m.jx=(Math.random()-0.5)*amp; m.jy=(Math.random()-0.5)*amp; }
+    // 描画
+    ctx.fillStyle="#11151c"; ctx.fillRect(0,0,W,H);
+    if(on){ ctx.strokeStyle="#ffd43b"; ctx.fillStyle="#ffd43b"; ctx.lineWidth=4; const L=120*E;
+      ctx.beginPath(); ctx.moveTo(W/2-L/2,18); ctx.lineTo(W/2+L/2,18); ctx.stroke();
+      if(Math.abs(L)>10){ const s=Math.sign(L); ctx.beginPath(); ctx.moveTo(W/2+L/2+10*s,18); ctx.lineTo(W/2+L/2-4*s,10); ctx.lineTo(W/2+L/2-4*s,26); ctx.fill(); }
+      ctx.font="14px sans-serif"; ctx.fillText("電場",W/2+80,24); }
+    for(const m of ms){
+      const x=m.x+m.jx, y=m.y+m.jy;
+      if(!m.water){ ctx.fillStyle="#495057"; ctx.fillRect(x-14,y-14,28,28); continue; }
+      const hx=Math.cos(m.a), hy=Math.sin(m.a);
+      // 2つのH（104.5°）
+      for(const d of [-0.91,0.91]){ const ax=Math.cos(m.a+d), ay=Math.sin(m.a+d);
+        ctx.fillStyle="#f1f3f5"; ctx.beginPath(); ctx.arc(x+ax*14,y+ay*14,7,0,Math.PI*2); ctx.fill(); }
+      ctx.fillStyle= kind==="ice"?"#74c0fc":"#ff6b6b"; ctx.beginPath(); ctx.arc(x,y,11,0,Math.PI*2); ctx.fill();
+    }
+    const temp = Math.min(100, heat/60);
+    document.getElementById("mwT").style.width=temp+"%";
+    document.getElementById("mwTv").textContent = "+"+(heat/60).toFixed(1)+"℃";
+    raf=requestAnimationFrame(loop);
+  }
+  loop();
+  return ()=>cancelAnimationFrame(raf);
+}
+
+/* =========================================================
+   イベント
+   ========================================================= */
+function afterRender(){
+  const g2 = document.getElementById("groupName2");
+  if(g2) g2.oninput = e=>{ S.group=e.target.value; $("#groupName").value=S.group; save(); };
+  const p = S.pos;
+  let q = p.tab==="choose"?S.chosen:p.tab;
+  if(QUESTIONS[q] && p.step===2){ const st = startSim(QUESTIONS[q].sim); if(typeof st==="function") simStop=st; }
+  if(p.tab==="share") bindShare();
+  if(p.tab==="extra") bindExtra();
+}
+
+// 入力の自動保存
+document.addEventListener("input", e=>{
+  const el=e.target;
+  if(el.dataset.q && el.dataset.k){
+    A(el.dataset.q)[el.dataset.k]=el.value; save();
+    if(el.dataset.k==="summary"){ // 解説のロック解除
+      const ok = el.value.trim().length>=15, card=document.getElementById("explainCard");
+      if(card && ok===card.classList.contains("locked")){ const pos=el.selectionStart; render(); const t=document.querySelector('[data-k="summary"]'); t.focus(); t.setSelectionRange(pos,pos); }
+    }
+  }
+  if(el.dataset.xI!=null){ (S.extra[el.dataset.xI] ||= {})[el.dataset.xK]=el.value; save(); }
+  if(el.id==="myq"){ S.myq=el.value; save(); }
+});
+document.addEventListener("change", e=>{
+  const el=e.target;
+  if(el.dataset.chk!=null){ const a=A(el.dataset.q); a.chk=a.chk||[]; a.chk[+el.dataset.chk]=el.checked; save(); }
+});
+document.addEventListener("click", e=>{
+  const t=e.target.closest("button,label"); if(!t) return;
+  const d=t.dataset;
+  const pick=(key,val)=>{ const a=A(d.q); a[key]= a[key]===val?null:val; save(); t.parentElement.querySelectorAll("button").forEach(b=>b.classList.toggle("sel", b===t && a[key]===val)); };
+  if(d.opt!=null) pick("opt",+d.opt);
+  if(d.conf!=null) pick("conf",+d.conf);
+  if(d.change!=null) pick("change",+d.change);
+  if(d.result!=null) pick("result",+d.result);
+  if(d.choose){ S.chosen=d.choose; go({tab:"choose",step:0}); }
+  if(d.rechoose!=null) go({tab:"choose",step:-1});
+  if(d.post){ const a=A(d.q); const txt = d.src==="predict" ? ((a.opt!=null?"ABCD"[a.opt]+"．"+QUESTIONS[d.q].options[a.opt]+"\n":"")+(a.predict||"")) : a[d.src];
+    if(addPost(d.post,d.q,txt)) toast("📌 共有ボードに貼りました！"); }
+  if(d.filter){ boardFilter=d.filter; render(); }
+  if(d.react){ const p=S.posts.find(x=>x.id===d.id); if(p){ p.r=p.r||{}; p.r[d.react]=(p.r[d.react]||0)+1; save(); render(); } }
+  if(d.del){ if(confirm("この付せんをけしますか？")){ S.posts=S.posts.filter(x=>x.id!==d.del); save(); render(); } }
+  if(d.x!=null){ openX = openX===+d.x?null:+d.x; render(); }
+  if(d.xpost!=null){ const i=+d.xpost, a=S.extra[i]||{}; const txt = `【${EXTRA[i].q}】\n`+(a.why||a.predict||"");
+    if(filled(a.why)||filled(a.predict)){ if(addPost("発見","other",txt)) toast("📌 貼りました！"); } else toast("先に予想か説明を書いてね"); }
+});
+
+function bindShare(){
+  $("#pAdd").onclick=()=>{ if(addPost($("#pType").value,$("#pQ").value,$("#pText").value)){ toast("📌 貼りました！"); render(); } };
+  $("#mkCode").onclick=async()=>{
+    if(!filled(S.group)){ toast("右上にグループ名を入れてね"); return; }
+    const mine=S.posts.filter(p=>p.group===S.group.trim());
+    if(!mine.length){ toast("自分の班の付せんがまだありません"); return; }
+    const c=enc({v:1,posts:mine}); const o=$("#codeOut"); o.style.display="block"; o.value=c; o.select();
+    toast(await copy(c)?"✅ コードをコピーしました！チャットに貼ろう":"コードを選択してコピーしてね");
+  };
+  $("#mkAll").onclick=async()=>{ const c=enc({v:1,posts:S.posts}); const o=$("#codeOut"); o.style.display="block"; o.value=c; o.select();
+    toast(await copy(c)?"✅ 全部の付せんのコードをコピーしました":"コードを選択してコピーしてね"); };
+  $("#readCode").onclick=()=>{
+    const codes=$("#codeIn").value.match(/HEAT:[A-Za-z0-9+/=]+/g);
+    if(!codes){ toast("コードが見つかりません"); return; }
+    let n=0, bad=0; for(const c of codes){ try{ n+=mergePosts(dec(c).posts||[]); }catch(e){ bad++; } }
+    toast(`✅ ${n}枚の付せんを取りこみました`+(bad?`（読めないコード${bad}件）`:"")); render();
+  };
+  $("#dlFile").onclick=()=>{ const blob=new Blob([JSON.stringify({v:1,posts:S.posts},null,1)],{type:"application/json"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`熱の共有ボード_${S.group||"board"}.json`; a.click(); };
+  $("#ulFile").onchange=async e=>{ const f=e.target.files[0]; if(!f) return;
+    try{ const n=mergePosts(JSON.parse(await f.text()).posts||[]); toast(`✅ ${n}枚取りこみました`); render(); }catch(err){ toast("ファイルが読めませんでした"); } };
+  $("#copyText").onclick=async()=>{
+    const txt=S.posts.filter(p=>boardFilter==="all"||p.q===boardFilter).map(p=>`[${p.group}｜${TYPE_IC[p.type]}｜${QUESTIONS[p.q]?QUESTIONS[p.q].short:"その他"}]\n${p.text}`).join("\n\n");
+    toast(await copy(txt)?"✅ テキストをコピーしました":"コピーできませんでした"); };
+}
+function bindExtra(){
+  const mp=$("#myqPost"); if(mp) mp.onclick=()=>{ if(addPost("質問","other","【みんなへの問い】\n"+(S.myq||""))) toast("📌 出題しました！"); };
+  $("#printBtn").onclick=printRecord;
+  $("#resetBtn").onclick=()=>{ if(confirm("この端末に保存された記録・付せんをすべて消します。よろしいですか？")){ localStorage.removeItem(KEY); S=blank(); $("#groupName").value=""; go({tab:"intro",step:0}); } };
+}
+function printRecord(){
+  const w=window.open("","_blank"); if(!w){ toast("ポップアップを許可してね"); return; }
+  const rows=Object.entries(QUESTIONS).filter(([k])=>S.ans[k]).map(([k,Q])=>{ const a=S.ans[k];
+    const f=(l,v)=>filled(v)?`<h4>${l}</h4><p>${esc(v).replace(/\n/g,"<br>")}</p>`:"";
+    return `<section><h2>${Q.icon} ${Q.title}</h2>${f("予想",(a.opt!=null?"ABCD"[a.opt]+"．"+Q.options[a.opt]+"\n":"")+(a.predict||""))}${f("仲間の意見",a.discuss)}${f("ちがい・なるほど",a.diff)}${f("調べたこと",a.research)}${f("なぜ？①",a.why1)}${f("なぜ？②",a.why2)}${f("なぜ？③",a.why3)}${f("新しい疑問",a.newq)}${f("まとめ",a.summary)}${f("解説とくらべて",a.compare)}</section>`;}).join("");
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>熱の探究 記録</title><style>body{font-family:sans-serif;max-width:760px;margin:20px auto;line-height:1.7}section{border:1px solid #ccc;border-radius:10px;padding:10px 16px;margin:12px 0;break-inside:avoid}h4{margin:8px 0 0;color:#e8590c}p{margin:2px 0}</style><h1>熱の正体をさぐろう：学習記録</h1><p>グループ：${esc(S.group)}　日付：${new Date().toLocaleDateString("ja-JP")}</p>${rows||"<p>記録がありません</p>"}<script>print()<\/script>`);
+  w.document.close();
+}
+
+let toastT;
+function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2200); }
+
+$("#groupName").value=S.group;
+$("#groupName").oninput=e=>{ S.group=e.target.value; const g2=document.getElementById("groupName2"); if(g2) g2.value=S.group; save(); };
+document.addEventListener("keydown",e=>{ if(e.target.matches("textarea,input,select")) return;
+  if(e.key==="ArrowRight") $("#nextBtn").click(); if(e.key==="ArrowLeft") $("#backBtn").click(); });
+if(idxOf(S.pos)<0) S.pos={tab:"intro",step:0};
+render();
+</script>
+</body>
+</html>
