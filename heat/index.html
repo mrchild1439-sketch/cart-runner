@@ -132,20 +132,9 @@ details summary{font-weight:700;cursor:pointer}
 .meter>i{display:block;height:100%;border-radius:9px;transition:width .2s}
 .mrow{display:grid;grid-template-columns:170px 1fr 70px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
 
-/* share board */
-.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
-.post{background:#fffbe6;border-radius:12px;padding:12px 14px;box-shadow:0 2px 6px rgba(0,0,0,.08);position:relative;border-top:6px solid #ffd43b}
-.post.t-予想{background:#fff4e6;border-top-color:#ff922b}
-.post.t-発見{background:#ebfbee;border-top-color:#40c057}
-.post.t-なぜ{background:#e7f5ff;border-top-color:#339af0}
-.post.t-質問{background:#f3f0ff;border-top-color:#845ef7}
-.post .meta{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
-.post .who{font-weight:700;color:var(--ink)}
-.post .txt{white-space:pre-wrap;margin:6px 0;font-size:15px}
-.post .react{display:flex;gap:6px;flex-wrap:wrap}
-.post .react button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:2px 10px;font-size:13px}
-.post .del{position:absolute;top:6px;right:8px;border:none;background:none;color:#aaa;font-size:14px}
-.filters{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.submit-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.btn.submit{font-size:18px;padding:14px 26px;box-shadow:0 4px 0 #b8460a}
+.btn.submit:active{transform:translateY(3px);box-shadow:0 1px 0 #b8460a}
 
 /* extra */
 .extra-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
@@ -374,7 +363,7 @@ function load(){
   try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d) return Object.assign(blank(), d); }catch(e){}
   return blank();
 }
-function blank(){ return {group:"", pos:{tab:"intro",step:0}, chosen:null, ans:{}, extra:{}, posts:[], myq:""}; }
+function blank(){ return {group:"", pos:{tab:"intro",step:0}, chosen:null, ans:{}, extra:{}, myq:""}; }
 let saveTimer=null;
 function save(){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>localStorage.setItem(KEY, JSON.stringify(S)),200); }
 function A(q){ return S.ans[q] || (S.ans[q] = {}); }
@@ -387,10 +376,10 @@ function stepDone(q,i){
     () => filled(a.discuss) || filled(a.diff),
     () => filled(a.research),
     () => filled(a.why1),
-    () => filled(a.summary),
+    () => !!a.submitted,
   ][i]();
 }
-function qDone(q){ return filled((S.ans[q]||{}).summary); }
+function qDone(q){ return !!(S.ans[q]||{}).submitted; }
 
 /* =========================================================
    タブと流れ（次へ・戻るの順番）
@@ -400,23 +389,20 @@ const TABS = [
   {id:"q1",     label:"熱の正体", long:"とは？",      num:"1", common:true},
   {id:"q2",     label:"熱く感じる", long:"理由",      num:"2", common:true},
   {id:"choose", label:"えらんで探究", long:"",        num:"3"},
-  {id:"share",  label:"共有ボード", long:"",          num:"4"},
-  {id:"extra",  label:"もっと考える", long:"",        num:"5"},
+  {id:"extra",  label:"もっと考える", long:"",        num:"4"},
 ];
 function flow(){
   const f = [{tab:"intro",step:0}];
   for(const q of ["q1","q2"]) for(let i=0;i<5;i++) f.push({tab:q,step:i});
   f.push({tab:"choose",step:-1});
   if(S.chosen) for(let i=0;i<5;i++) f.push({tab:"choose",step:i});
-  f.push({tab:"share",step:0});
   f.push({tab:"extra",step:0});
   return f;
 }
 function idxOf(p){ return flow().findIndex(x=>x.tab===p.tab && x.step===p.step); }
 function labelOf(p){
   if(p.tab==="intro") return "はじめに";
-  if(p.tab==="share") return "④ 共有ボード";
-  if(p.tab==="extra") return "⑤ もっと考える";
+  if(p.tab==="extra") return "④ もっと考える";
   if(p.tab==="choose" && p.step===-1) return "③ 問いをえらぶ";
   const q = p.tab==="choose" ? S.chosen : p.tab;
   const n = STEP_NAMES[p.step];
@@ -438,7 +424,6 @@ function renderTabs(){
     let done = false;
     if(t.id==="q1"||t.id==="q2") done = qDone(t.id);
     if(t.id==="choose") done = ["q3","q4","q5"].some(qDone);
-    if(t.id==="share") done = S.posts.some(p=>p.group===S.group && S.group);
     const active = S.pos.tab===t.id;
     return `<button class="tab ${active?"active":""} ${done?"done":""} ${t.common?"common":""}" data-tab="${t.id}">
       <span class="num"><b>${t.num}</b></span>${t.label}<span class="lbl-long">${t.long}</span></button>`;
@@ -466,7 +451,6 @@ function render(){
   if(p.tab==="intro") main.innerHTML = viewIntro();
   else if(p.tab==="q1"||p.tab==="q2") main.innerHTML = viewQuestion(p.tab, p.step, true);
   else if(p.tab==="choose") main.innerHTML = (p.step===-1 || !S.chosen) ? viewChoose() : viewQuestion(S.chosen, p.step, false);
-  else if(p.tab==="share") main.innerHTML = viewShare();
   else if(p.tab==="extra") main.innerHTML = viewExtra();
   afterRender();
   renderNav();
@@ -516,10 +500,9 @@ function viewIntro(){
       <div class="box info" style="margin:0"><b>① 熱の正体とは？</b><br><span class="hint">全員で考える</span></div>
       <div class="box info" style="margin:0"><b>② 熱く感じる理由</b><br><span class="hint">全員で考える</span></div>
       <div class="box talk" style="margin:0"><b>③ えらんで探究</b><br><span class="hint">3つから自由に1つ</span></div>
-      <div class="box good" style="margin:0"><b>④ 共有ボード</b><br><span class="hint">ほかの班と意見交換</span></div>
-      <div class="box" style="margin:0;background:#f3f0ff"><b>⑤ もっと考える</b><br><span class="hint">早く終わったら</span></div>
+      <div class="box" style="margin:0;background:#f3f0ff"><b>④ もっと考える</b><br><span class="hint">早く終わったら</span></div>
     </div>
-    <p>それぞれの問いは、次の5ステップで進みます。</p>
+    <p>それぞれの問いは、次の5ステップで進みます。最後に<b>自分の考えを提出すると、先生の解説</b>が見られます。</p>
     <div class="steps">${STEP_NAMES.map(n=>`<div class="step"><span class="s-ic">${n.ic}</span>${n.name}</div>`).join("")}</div>
   </div>
 
@@ -576,7 +559,6 @@ function viewQuestion(q, step, common){
       ${ta(q,"predict","例：〜だから、〜だと思う。日常で〜ということがあるから。")}
       <label class="field">予想の自信は？</label>
       <div class="pill-row">${["😟 ぜんぜん","🤔 少し","🙂 まあまあ","😎 かなり"].map((c,i)=>`<button class="pill ${a.conf===i?"sel":""}" data-conf="${i}" data-q="${q}">${c}</button>`).join("")}</div>
-      <div class="row" style="margin-top:14px"><button class="btn small sub" data-post="予想" data-q="${q}" data-src="predict">📌 予想を共有ボードに貼る</button></div>
     </div>`;
   }else if(step===1){
     body = `<div class="card">
@@ -608,7 +590,6 @@ function viewQuestion(q, step, common){
         ${["だれが書いた情報か（出典）を確かめた","2つ以上の情報を比べた（食いちがいはない？）","自分の言葉で説明できる","日常の現象にあてはめて、つじつまが合うか確かめた","まだ「なぜ？」が残っているところを見つけた"].map((c,i)=>`
         <label><input type="checkbox" data-chk="${i}" data-q="${q}" ${(a.chk||[])[i]?"checked":""}> ${c}</label>`).join("")}
       </div>
-      <div class="row"><button class="btn small sub" data-post="発見" data-q="${q}" data-src="research">📌 わかったことを共有ボードに貼る</button></div>
     </div>`;
   }else if(step===3){
     body = `<div class="card">
@@ -624,10 +605,9 @@ function viewQuestion(q, step, common){
       </div>
       <label class="field">まだわからないこと・新しく生まれた疑問</label>
       ${ta(q,"newq","例：〜はどうなっているんだろう？",2)}
-      <div class="row"><button class="btn small sub" data-post="なぜ" data-q="${q}" data-src="newq">📌 疑問を共有ボードに貼る（ほかの班に聞いてみよう）</button></div>
     </div>`;
   }else{
-    const unlocked = filled(a.summary) && a.summary.trim().length>=15;
+    const unlocked = !!a.submitted;
     body = `<div class="card">
       <h3>📝 ステップ5：自分の言葉でまとめよう</h3>
       <div class="box info"><b>まとめのポイント</b>
@@ -636,18 +616,20 @@ function viewQuestion(q, step, common){
         <li>日常の現象と結びつけられているか</li></ul></div>
       <label class="field">はじめの予想</label>
       <div class="mine">${a.opt!=null?esc("ABCD"[a.opt]+"．"+Q.options[a.opt])+"\n":""}${esc(a.predict||"")}</div>
-      <label class="field">わかったこと（まとめ） <span class="hint">15文字以上で書くと「先生の解説」が開きます</span></label>
-      ${ta(q,"summary","「" + Q.title + "」の答えは、〜。なぜなら〜。")}
+      <label class="field">わかったこと（まとめ） <span class="hint">書けたら下の「提出する」をおすと、先生の解説が開きます</span></label>
+      ${unlocked?`<div class="mine">${esc(a.summary||"")}</div>`:ta(q,"summary","「" + Q.title + "」の答えは、〜。なぜなら〜。")}
       <label class="field">予想とくらべて</label>
       <div class="pill-row">${["予想どおり！","半分あってた","予想とちがった！"].map((c,i)=>`<button class="pill ${a.result===i?"sel":""}" data-result="${i}" data-q="${q}">${c}</button>`).join("")}</div>
-      <div class="row" style="margin-top:14px"><button class="btn small sub" data-post="発見" data-q="${q}" data-src="summary">📌 まとめを共有ボードに貼る</button></div>
+      <div class="submit-row">${unlocked
+        ?`<div class="box good" style="margin:0"><b>✅ 提出しました</b>（${new Date(a.submitted).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}）<br><span class="hint">提出したまとめは変更できません。解説を読んで気づいたことは、下の「くらべてみよう」に書こう。</span></div>`
+        :`<button class="btn submit" data-submit="${q}">📤 自分の考えを提出する</button><span class="hint">提出すると、まとめは書きかえられなくなります。</span>`}</div>
     </div>
     <div class="card ${unlocked?"":"locked"}" id="explainCard">
       <h3>👩‍🏫 先生の解説 ${unlocked?"":"🔒"}</h3>
-      ${unlocked?`<details><summary>ひらいて自分のまとめとくらべよう</summary>${Q.explain}
+      ${unlocked?`<details open><summary>自分のまとめとくらべよう</summary>${Q.explain}
         <div class="box talk"><b>くらべてみよう：</b>自分のまとめに足りなかったことは？ 解説にも「なぜ？」と思うところはない？</div>
         ${ta(q,"compare","例：〜が足りなかった。解説の〜はなぜ？",2)}</details>`
-      :`<p class="hint">まとめを書くと読めるようになります。</p>`}
+      :`<p class="hint">自分の考えを提出すると読めるようになります。</p>`}
     </div>`;
   }
   return head + body;
@@ -657,12 +639,12 @@ function viewQuestion(q, step, common){
 function viewChoose(){
   const cards = ["q3","q4","q5"].map(q=>{
     const Q = QUESTIONS[q];
-    let st = qDone(q) ? `<span style="color:var(--good)">✓ まとめ完了</span>` :
+    let st = qDone(q) ? `<span style="color:var(--good)">✓ 提出ずみ</span>` :
       (S.ans[q] && Object.keys(S.ans[q]).length ? `<span style="color:var(--warn)">… とちゅう</span>` : `<span style="color:var(--muted)">まだ</span>`);
     return `<button class="qcard" data-choose="${q}"><div class="icon">${Q.icon}</div><h3>${Q.title}</h3><p>${Q.lead}</p><div class="st">${st}</div></button>`;
   }).join("");
   const base = (qDone("q1")&&qDone("q2")) ? "" :
-    `<div class="box talk">💡 ①「熱の正体」と②「熱く感じる理由」をまとめてから進むと、ここでの探究がぐっとラクになるよ。<br>
+    `<div class="box talk">💡 ①「熱の正体」と②「熱く感じる理由」を提出してから進むと、ここでの探究がぐっとラクになるよ。<br>
      <span class="hint">①②でわかった原理が、どの問いにもかくれています。</span></div>`;
   return `<div class="card">
     <span class="badge">③ えらんで探究</span>
@@ -674,107 +656,12 @@ function viewChoose(){
   </div>`;
 }
 
-/* ---------- 共有ボード ---------- */
-let boardFilter = "all";
-function viewShare(){
-  const qs = Object.entries(QUESTIONS);
-  const posts = S.posts.filter(p=>boardFilter==="all"||p.q===boardFilter).sort((a,b)=>b.t-a.t);
-  return `<div class="card">
-    <span class="badge">④ 共有ボード</span>
-    <h2>ほかのグループと意見を共有しよう 📌</h2>
-    <p class="lead">予想・発見・疑問を付せんのように貼って、ほかの班の考えとくらべよう。<br>
-    「なるほど」「なぜ？」ボタンでリアクションして、気になる意見の班には直接質問しに行こう！</p>
-  </div>
-
-  <div class="card">
-    <h3>✏️ 付せんを書く</h3>
-    <div class="row">
-      <select id="pType" style="padding:8px;border-radius:10px;border:2px solid var(--line)">
-        <option value="予想">💭 予想</option><option value="発見">💡 発見・まとめ</option><option value="なぜ">❓ なぜ？・疑問</option><option value="質問">🙋 ほかの班への質問</option>
-      </select>
-      <select id="pQ" style="padding:8px;border-radius:10px;border:2px solid var(--line)">
-        ${qs.map(([k,Q])=>`<option value="${k}">${Q.icon} ${Q.short}</option>`).join("")}<option value="other">🌱 その他</option>
-      </select>
-    </div>
-    <textarea id="pText" placeholder="ここに書く（例：金属がつめたいのは〜だからだと思う）" style="margin-top:8px;min-height:70px"></textarea>
-    <div class="row" style="margin-top:8px"><button class="btn" id="pAdd">📌 ボードに貼る</button>
-      <span class="hint">グループ名：<b>${esc(S.group)||"（未入力：右上で入力してね）"}</b></span></div>
-  </div>
-
-  <div class="card">
-    <div class="row" style="justify-content:space-between">
-      <h3 style="margin:0">🗂️ みんなのボード（${S.posts.length}枚）</h3>
-    </div>
-    <div class="filters">
-      <button class="pill ${boardFilter==="all"?"sel":""}" data-filter="all">すべて</button>
-      ${qs.map(([k,Q])=>`<button class="pill ${boardFilter===k?"sel":""}" data-filter="${k}">${Q.icon} ${Q.short}</button>`).join("")}
-      <button class="pill ${boardFilter==="other"?"sel":""}" data-filter="other">🌱 その他</button>
-    </div>
-    <div class="board">${posts.length? posts.map(postHTML).join("") : `<p class="hint">まだ付せんがありません。</p>`}</div>
-  </div>
-
-  <div class="card">
-    <h3>🔄 ほかのグループの端末とやりとりする</h3>
-    <p class="hint">このボードは各端末に保存されます。<b>共有コード</b>を使うと、ほかの班の付せんを自分のボードに取りこめます。<br>
-    コードは Google Classroom / Teams のチャットなどに貼り付けて交換しよう。先生の端末（プロジェクター）に全班のコードを集めると、クラス全体のボードになります。</p>
-    <div class="row">
-      <button class="btn cool small" id="mkCode">① 自分の班の共有コードを作る（コピー）</button>
-      <button class="btn cool small" id="mkAll">全部の付せんをコード化（先生用）</button>
-    </div>
-    <textarea id="codeOut" readonly style="margin-top:8px;min-height:60px;font-size:12px;display:none"></textarea>
-    <label class="field">② ほかの班のコードを貼り付けて読みこむ <span class="hint">いくつか続けて貼ってもOK</span></label>
-    <textarea id="codeIn" placeholder="HEAT: で始まるコードをここに貼り付け" style="min-height:60px;font-size:12px"></textarea>
-    <div class="row" style="margin-top:8px">
-      <button class="btn small" id="readCode">読みこむ</button>
-      <button class="btn small sub" id="dlFile">ファイルに保存</button>
-      <label class="btn small sub" style="display:inline-block">ファイルを読みこむ<input type="file" id="ulFile" accept=".json" hidden></label>
-      <button class="btn small sub" id="copyText">テキストでコピー（Classroom投稿用）</button>
-    </div>
-  </div>`;
-}
-const TYPE_IC = {"予想":"💭 予想","発見":"💡 発見","なぜ":"❓ なぜ？","質問":"🙋 質問"};
-function postHTML(p){
-  const Q = QUESTIONS[p.q];
-  const mine = p.group===S.group;
-  const r = p.r||{};
-  return `<div class="post t-${p.type}">
-    ${mine?`<button class="del" data-del="${p.id}" title="けす">✕</button>`:""}
-    <div class="meta"><span class="who">${esc(p.group||"名無し")}</span><span>${TYPE_IC[p.type]||""}</span></div>
-    <div class="meta"><span>${Q?Q.icon+" "+Q.short:"🌱 その他"}</span></div>
-    <div class="txt">${esc(p.text)}</div>
-    <div class="react">
-      <button data-react="good" data-id="${p.id}">👍 なるほど ${r.good||0}</button>
-      <button data-react="why" data-id="${p.id}">❓ なぜ？ ${r.why||0}</button>
-      <button data-react="same" data-id="${p.id}">🤝 同じ考え ${r.same||0}</button>
-    </div></div>`;
-}
-function addPost(type,q,text){
-  if(!filled(text)){ toast("先に内容を書いてね"); return false; }
-  if(!filled(S.group)){ toast("右上にグループ名を入れてね"); $("#groupName").focus(); return false; }
-  S.posts.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), group:S.group.trim(), type, q, text:text.trim(), t:Date.now(), r:{}});
-  save(); renderTabs(); return true;
-}
-// 共有コード
-function enc(obj){ const b = new TextEncoder().encode(JSON.stringify(obj)); let s=""; b.forEach(x=>s+=String.fromCharCode(x)); return "HEAT:"+btoa(s); }
-function dec(code){ const s = atob(code.replace(/^HEAT:/,"").trim()); const b = Uint8Array.from(s,c=>c.charCodeAt(0)); return JSON.parse(new TextDecoder().decode(b)); }
-function mergePosts(list){
-  let n=0;
-  for(const p of list){
-    if(!p||!p.id||typeof p.text!=="string") continue;
-    const ex = S.posts.find(x=>x.id===p.id);
-    if(!ex){ S.posts.push({id:String(p.id),group:String(p.group||""),type:String(p.type||"発見"),q:String(p.q||"other"),text:p.text,t:+p.t||Date.now(),r:p.r||{}}); n++; }
-    else { for(const k of ["good","why","same"]) ex.r[k] = Math.max(ex.r[k]||0,(p.r||{})[k]||0); }
-  }
-  save(); return n;
-}
-async function copy(t){ try{ await navigator.clipboard.writeText(t); return true; }catch(e){ return false; } }
-
 /* ---------- もっと考える ---------- */
 let openX = null;
 function viewExtra(){
   const others = ["q3","q4","q5"].filter(q=>!qDone(q));
   return `<div class="card">
-    <span class="badge">⑤ 早く終わったら</span>
+    <span class="badge">④ 早く終わったら</span>
     <h2>もっと考えよう 🌱</h2>
     <p class="lead">ここまでで見つけた原理（熱＝粒子の運動のエネルギー、熱は温度差で移動する、伝わりやすさのちがい）を使って、新しい問いに挑戦しよう。</p>
     ${others.length?`<div class="box talk">③でえらばなかった問いもあるよ：
@@ -789,15 +676,13 @@ function viewExtra(){
         ${openX===i?`
         <label class="field">💭 予想</label><textarea data-x-i="${i}" data-x-k="predict" placeholder="〜だから〜だと思う">${esc(a.predict||"")}</textarea>
         <label class="field">🔍 調べた・話し合ったこと</label><textarea data-x-i="${i}" data-x-k="res">${esc(a.res||"")}</textarea>
-        <label class="field">❓ 原理で説明すると？（①②のどの考えが使える？）</label><textarea data-x-i="${i}" data-x-k="why">${esc(a.why||"")}</textarea>
-        <div class="row" style="margin-top:8px"><button class="btn small sub" data-xpost="${i}">📌 共有ボードに貼る</button></div>`:""}
+        <label class="field">❓ 原理で説明すると？（①②のどの考えが使える？）</label><textarea data-x-i="${i}" data-x-k="why">${esc(a.why||"")}</textarea>`:""}
       </div>`;}).join("")}</div>
   </div>
   <div class="card">
     <h3>🧪 自分で問いをつくろう</h3>
-    <p class="hint">身のまわりで「熱」に関係しそうなふしぎを見つけて、問いにしてみよう。ほかの班に出題してもOK！</p>
+    <p class="hint">身のまわりで「熱」に関係しそうなふしぎを見つけて、問いにしてみよう。友だちに出題してみてもOK！</p>
     <textarea id="myq" placeholder="例：冬に金属のドアノブで静電気が…はちがうか。じゃあ、〜はなぜ？">${esc(S.myq||"")}</textarea>
-    <div class="row" style="margin-top:8px"><button class="btn small" id="myqPost">📌 問いを共有ボードに出題する</button></div>
   </div>
   <div class="card">
     <h3>📄 今日の学習をふり返る</h3>
@@ -1070,7 +955,6 @@ function afterRender(){
   const p = S.pos;
   let q = p.tab==="choose"?S.chosen:p.tab;
   if(QUESTIONS[q] && p.step===2){ const st = startSim(QUESTIONS[q].sim); if(typeof st==="function") simStop=st; }
-  if(p.tab==="share") bindShare();
   if(p.tab==="extra") bindExtra();
 }
 
@@ -1079,10 +963,6 @@ document.addEventListener("input", e=>{
   const el=e.target;
   if(el.dataset.q && el.dataset.k){
     A(el.dataset.q)[el.dataset.k]=el.value; save();
-    if(el.dataset.k==="summary"){ // 解説のロック解除
-      const ok = el.value.trim().length>=15, card=document.getElementById("explainCard");
-      if(card && ok===card.classList.contains("locked")){ const pos=el.selectionStart; render(); const t=document.querySelector('[data-k="summary"]'); t.focus(); t.setSelectionRange(pos,pos); }
-    }
   }
   if(el.dataset.xI!=null){ (S.extra[el.dataset.xI] ||= {})[el.dataset.xK]=el.value; save(); }
   if(el.id==="myq"){ S.myq=el.value; save(); }
@@ -1101,45 +981,17 @@ document.addEventListener("click", e=>{
   if(d.result!=null) pick("result",+d.result);
   if(d.choose){ S.chosen=d.choose; go({tab:"choose",step:0}); }
   if(d.rechoose!=null) go({tab:"choose",step:-1});
-  if(d.post){ const a=A(d.q); const txt = d.src==="predict" ? ((a.opt!=null?"ABCD"[a.opt]+"．"+QUESTIONS[d.q].options[a.opt]+"\n":"")+(a.predict||"")) : a[d.src];
-    if(addPost(d.post,d.q,txt)) toast("📌 共有ボードに貼りました！"); }
-  if(d.filter){ boardFilter=d.filter; render(); }
-  if(d.react){ const p=S.posts.find(x=>x.id===d.id); if(p){ p.r=p.r||{}; p.r[d.react]=(p.r[d.react]||0)+1; save(); render(); } }
-  if(d.del){ if(confirm("この付せんをけしますか？")){ S.posts=S.posts.filter(x=>x.id!==d.del); save(); render(); } }
+  if(d.submit){ const a=A(d.submit);
+    if(!filled(a.summary)){ toast("まず「わかったこと（まとめ）」を書こう"); document.querySelector('[data-k="summary"]')?.focus(); return; }
+    if(confirm("自分の考えを提出しますか？\n提出すると先生の解説が見られます。提出したまとめは書きかえられません。")){
+      a.submitted=Date.now(); save(); render(); toast("📤 提出しました！解説を読んでみよう");
+      setTimeout(()=>document.getElementById("explainCard")?.scrollIntoView({behavior:"smooth"}),100); } }
   if(d.x!=null){ openX = openX===+d.x?null:+d.x; render(); }
-  if(d.xpost!=null){ const i=+d.xpost, a=S.extra[i]||{}; const txt = `【${EXTRA[i].q}】\n`+(a.why||a.predict||"");
-    if(filled(a.why)||filled(a.predict)){ if(addPost("発見","other",txt)) toast("📌 貼りました！"); } else toast("先に予想か説明を書いてね"); }
 });
 
-function bindShare(){
-  $("#pAdd").onclick=()=>{ if(addPost($("#pType").value,$("#pQ").value,$("#pText").value)){ toast("📌 貼りました！"); render(); } };
-  $("#mkCode").onclick=async()=>{
-    if(!filled(S.group)){ toast("右上にグループ名を入れてね"); return; }
-    const mine=S.posts.filter(p=>p.group===S.group.trim());
-    if(!mine.length){ toast("自分の班の付せんがまだありません"); return; }
-    const c=enc({v:1,posts:mine}); const o=$("#codeOut"); o.style.display="block"; o.value=c; o.select();
-    toast(await copy(c)?"✅ コードをコピーしました！チャットに貼ろう":"コードを選択してコピーしてね");
-  };
-  $("#mkAll").onclick=async()=>{ const c=enc({v:1,posts:S.posts}); const o=$("#codeOut"); o.style.display="block"; o.value=c; o.select();
-    toast(await copy(c)?"✅ 全部の付せんのコードをコピーしました":"コードを選択してコピーしてね"); };
-  $("#readCode").onclick=()=>{
-    const codes=$("#codeIn").value.match(/HEAT:[A-Za-z0-9+/=]+/g);
-    if(!codes){ toast("コードが見つかりません"); return; }
-    let n=0, bad=0; for(const c of codes){ try{ n+=mergePosts(dec(c).posts||[]); }catch(e){ bad++; } }
-    toast(`✅ ${n}枚の付せんを取りこみました`+(bad?`（読めないコード${bad}件）`:"")); render();
-  };
-  $("#dlFile").onclick=()=>{ const blob=new Blob([JSON.stringify({v:1,posts:S.posts},null,1)],{type:"application/json"});
-    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`熱の共有ボード_${S.group||"board"}.json`; a.click(); };
-  $("#ulFile").onchange=async e=>{ const f=e.target.files[0]; if(!f) return;
-    try{ const n=mergePosts(JSON.parse(await f.text()).posts||[]); toast(`✅ ${n}枚取りこみました`); render(); }catch(err){ toast("ファイルが読めませんでした"); } };
-  $("#copyText").onclick=async()=>{
-    const txt=S.posts.filter(p=>boardFilter==="all"||p.q===boardFilter).map(p=>`[${p.group}｜${TYPE_IC[p.type]}｜${QUESTIONS[p.q]?QUESTIONS[p.q].short:"その他"}]\n${p.text}`).join("\n\n");
-    toast(await copy(txt)?"✅ テキストをコピーしました":"コピーできませんでした"); };
-}
 function bindExtra(){
-  const mp=$("#myqPost"); if(mp) mp.onclick=()=>{ if(addPost("質問","other","【みんなへの問い】\n"+(S.myq||""))) toast("📌 出題しました！"); };
   $("#printBtn").onclick=printRecord;
-  $("#resetBtn").onclick=()=>{ if(confirm("この端末に保存された記録・付せんをすべて消します。よろしいですか？")){ localStorage.removeItem(KEY); S=blank(); $("#groupName").value=""; go({tab:"intro",step:0}); } };
+  $("#resetBtn").onclick=()=>{ if(confirm("この端末に保存された記録をすべて消します。よろしいですか？")){ localStorage.removeItem(KEY); S=blank(); $("#groupName").value=""; go({tab:"intro",step:0}); } };
 }
 function printRecord(){
   const w=window.open("","_blank"); if(!w){ toast("ポップアップを許可してね"); return; }
