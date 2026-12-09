@@ -128,9 +128,11 @@ details summary{font-weight:700;cursor:pointer}
 .sim .readout{font-size:15px;color:#cfd6e2}
 .sim .big{font-size:28px;font-weight:800;color:#ffd43b}
 .sim .note{font-size:13px;color:#9aa5b5;margin-top:6px}
+.sk-out{display:flex;gap:24px;align-items:flex-start;margin:10px 0 6px;flex-wrap:wrap}
+.sim .pill{font-size:14px;padding:5px 12px}
 .meter{height:18px;background:#2c3342;border-radius:9px;overflow:hidden;position:relative}
 .meter>i{display:block;height:100%;border-radius:9px;transition:width .2s}
-.mrow{display:grid;grid-template-columns:170px 1fr 70px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.mrow{display:grid;grid-template-columns:190px 1fr 110px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
 
 .submit-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
 .btn.submit{font-size:18px;padding:14px 26px;box-shadow:0 4px 0 #b8460a}
@@ -172,7 +174,10 @@ details summary{font-weight:700;cursor:pointer}
   .navbtn b{font-size:14px}
   .navbtn.back{flex-basis:38%}
   .navbtn .nq{display:none}
-  .mrow{grid-template-columns:110px 1fr 56px}
+  .mrow{grid-template-columns:110px 1fr 70px}
+  .sk-out{flex-direction:column;gap:6px}
+  #skinSim .pill{font-size:12px;padding:3px 9px}
+  #skinSim .pill-row{gap:5px}
 }
 @media print{header,.bottom{display:none}main{padding-bottom:10px}}
 </style>
@@ -255,12 +260,17 @@ const QUESTIONS = {
     links:[
       ["PhET「エネルギーの形態と変化」","https://phet.colorado.edu/ja/simulations/energy-forms-and-changes"],
     ],
-    sim:"contact",
+    sim:"skin",
     whySeed:"例：「金属は熱を伝えやすい」→ なぜ金属は熱を伝えやすいの？ → 粒子のつながり方や、自由に動く電子と関係ある？",
-    explain:`<p>私たちの皮膚は、物の温度そのものではなく<b>皮膚の温度がどう変わるか（＝熱がどれだけの速さで出入りするか）</b>を感じています。</p>
-<p>金属と木が同じ20℃でも、金属は<b>熱伝導率</b>が大きく、手の熱を次々と奥へ運び去ります。そのため皮膚の表面温度がすぐ下がり、「冷たい」と感じます。木は熱を伝えにくいので、手のふれた部分がすぐ手の温度に近づき、冷たさを感じにくいのです。</p>
-<p>反対に、熱い物では熱が物から手へ移ります。熱を伝えやすい物ほど、手に流れこむ熱が多くなり、より「熱い」と感じます。</p>
-<p>🔑 <b>つながり：</b>「熱い・冷たい」＝ 温度差 × 熱の伝わりやすさ で決まる“熱の移動”を感じている。このしくみは、サウナや気温の問題にもつながります。</p>`,
+    explain:`<p>私たちの皮膚は温度計ではありません。皮膚が感じているのは、<b>皮膚そのものの温度</b>と、<b>皮膚に熱が出入りする向きと速さ</b>です。</p>
+<p><b>① さわったとき</b>：金属と木が同じ0℃でも、金属は<b>熱をとても伝えやすい</b>ので、手の熱が次々と奥へ運び去られます。ふれた面の温度はすぐ0℃近くまで下がり、「とても冷たい」と感じます。木は熱を伝えにくいので、ふれた面は20℃台にとどまり、冷たさはそれほどではありません。熱い物ではこの向きが逆になり、熱を伝えやすい物ほど「熱い」「やけどしやすい」のです。</p>
+<p><b>② まわりの空気や水の中にいるとき</b>：体はいつも熱をつくっていて、その熱を皮膚から外へ逃がしています。</p>
+<ul><li>まわりの方が熱いと、熱が<b>入ってくる</b> → 「熱い」</li>
+<li>まわりが体より少し低いだけだと、体の熱が<b>出ていきにくく</b>、体にこもる → 「暑い」（夏の30℃）</li>
+<li>熱がつくる分と同じくらい出ていく → 「ちょうどよい」</li>
+<li>熱がどんどん出ていく → 「すずしい」「寒い」「冷たい」</li></ul>
+<p>同じ30℃でも、水は空気よりずっと熱を運ぶので、お湯の中では体の熱がどんどん出ていき「ぬるい」と感じます。</p>
+<p>🔑 <b>つながり：</b>「熱い・暑い・冷たい」は、<b>温度差</b>と<b>熱の伝わりやすさ</b>で決まる“熱の移動”を感じている。温度が同じでも、熱の出入りがちがえば感じ方はちがう。</p>`,
   },
   q3:{
     icon:"☀️", short:"気温30℃が暑い理由", title:"気温30℃が「暑い」と感じるのはなぜ？",
@@ -281,11 +291,12 @@ const QUESTIONS = {
     links:[
       ["環境省 熱中症予防情報サイト（暑さ指数WBGT）","https://www.wbgt.env.go.jp/"],
     ],
-    sim:"body",
+    sim:["skin","body"],
     whySeed:"例：「汗が蒸発すると体が冷える」→ なぜ蒸発すると冷えるの？ → 液体の分子が気体になるとき、何が起きている？",
     explain:`<p>人の体は、生きているだけで約100 W（安静時）の熱をつくっています。体温を一定に保つには、<b>つくった熱を同じだけ外へ逃がす</b>必要があります。</p>
 <p>熱は温度差があるほど速く移動します。皮膚（約34℃）と気温30℃の差は小さいので、<b>空気へ逃げる熱が少なくなります</b>。足りない分は汗の蒸発（<b>気化熱</b>）で逃がしますが、湿度が高いと汗が蒸発しにくく、熱が体にたまって「暑い」と感じます。</p>
-<p>つまり「暑い」は、<b>空気から熱をもらっている</b>というより、<b>体の熱を捨てにくい</b>状態なのです。30℃のお湯がぬるいのは、熱いお湯に比べて皮膚の温度変化が小さいからで、長く入っていると体温が上がりやすいのは同じです。</p>
+<p>つまり気温30℃の「暑い」は、<b>空気から熱をもらっている</b>のではなく、<b>体の熱が出ていきにくく、体にこもる</b>から感じるのです（気温が体温より高い猛暑日になると、空気から熱が入ってくるので、さらに危険になります）。</p>
+<p>一方、30℃のお湯が「ぬるい」のは、水が空気よりずっと熱を運びやすく、同じ温度差でも体の熱がどんどん出ていくからです。扇風機がすずしいのも、皮膚のまわりの温まった空気を入れかえて、熱を出ていきやすくするからです。</p>
 <p>🔑 <b>つながり：</b>熱は高温→低温へ移動する。温度差が小さいと移動しにくい。</p>`,
   },
   q4:{
@@ -305,15 +316,16 @@ const QUESTIONS = {
     ],
     keywords:["空気の熱伝導率","熱容量・比熱","気化熱","凝縮熱","ロウリュ"],
     links:[],
-    sim:"contact",
+    sim:"skin",
     whySeed:"例：「空気は熱を伝えにくい」→ なぜ空気は伝えにくいの？ → 粒子どうしの距離と関係がある？",
-    explain:`<p>やけどするかどうかは、温度だけでなく<b>どれだけの熱が、どれだけ速く皮膚に流れこむか</b>で決まります。</p>
+    explain:`<p>サウナは、もちろん<b>熱い</b>です。まわりの空気の方が体よりずっと熱いので、熱は皮膚に入ってきます。それでもやけどしないのは、やけどするかどうかが温度だけでなく<b>どれだけの熱が、どれだけ速く皮膚に流れこむか</b>で決まるからです。</p>
 <ul>
 <li><b>空気は熱を伝えにくい：</b>空気の熱伝導率は水の約1/20。分子どうしの距離が大きく、衝突によるエネルギーの受けわたしが少ないからです。</li>
 <li><b>空気は熱をあまり持っていない：</b>空気は密度が小さく、同じ体積で比べると水の約3500分の1の熱しか持てません。皮膚の近くの空気はすぐ冷やされてしまいます。</li>
 <li><b>汗の気化熱：</b>汗が蒸発するとき皮膚から熱をうばい、表面温度の上昇をおさえます。</li>
 </ul>
-<p>ただし、サウナの中の<b>金属</b>にさわると熱が一気に流れこみ、やけどします。また、ロウリュで水蒸気が増えると、皮膚の上で水蒸気が水にもどるとき<b>凝縮熱</b>を出すため、急に熱く感じます。</p>
+<p>そのため、皮膚の表面は40℃前後までしか上がらず、やけどの温度（60℃以上ですぐ、45℃以上でも長時間）にとどきません。ただし熱は入り続けるので<b>体には熱がたまり</b>、長く入っていると体温が上がってしまいます。サウナに長くいられないのはこのためです。</p>
+<p>また、サウナの中の<b>金属</b>にさわると熱が一気に流れこみ、やけどします。また、ロウリュで水蒸気が増えると、皮膚の上で水蒸気が水にもどるとき<b>凝縮熱</b>を出すため、急に熱く感じます。</p>
 <p>🔑 <b>つながり：</b>②「熱く感じる理由」と同じしくみ。温度が同じでも、熱の伝わりやすさで感じ方は大きく変わる。</p>`,
   },
   q5:{
@@ -583,7 +595,7 @@ function viewQuestion(q, step, common){
       <div class="box info"><h4>🔑 調べるときのキーワード</h4>${Q.keywords.map(k=>`<span class="kw">${k}</span>`).join("")}
         ${Q.links.length?`<h4 style="margin-top:10px">🔗 参考になるサイト</h4><ul>${Q.links.map(l=>`<li><a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a></li>`).join("")}</ul>`:""}
       </div>
-      ${simHTML(Q.sim, q)}
+      ${[].concat(Q.sim).map(t=>simHTML(t, q)).join("")}
       <label class="field">調べてわかったこと <span class="hint">どこで調べたか（出典）も書こう</span></label>
       ${ta(q,"research","わかったこと：\n\n出典（本・サイト名）：")}
       <div class="box good checklist"><h4>🧐 うのみにしないチェック</h4>
@@ -700,13 +712,7 @@ function simHTML(type, q){
     <canvas id="cv" width="800" height="340"></canvas>
     <div class="ctrl" id="pctrl"></div>
     <div class="note">● 色は粒子の速さ（青＝おそい、赤＝速い）。見やすくするため、温度による速さの差を実際より強調しています。本物の粒子は見えないくらい小さく、数もずっと多いです。</div></div>`;
-  if(type==="contact") return `<div class="sim"><h4>🧪 実験ツール：さわった瞬間、皮膚は何℃になる？</h4>
-    <div class="ctrl"><span>さわる物：</span><span class="pill-row" id="mats"></span></div>
-    <div class="ctrl"><span>物の温度：</span><input type="range" id="objT" min="-20" max="150" value="${q==="q4"?100:20}"><span class="big" id="objTv"></span></div>
-    <canvas id="cv" width="800" height="200" style="margin-top:8px"></canvas>
-    <div class="ctrl"><span class="readout">ふれた瞬間の皮膚の表面温度：</span><span class="big" id="skinT"></span><span id="feel" style="font-weight:800"></span></div>
-    <div class="mrow"><span>熱の移動のはげしさ</span><div class="meter"><i id="flux"></i></div><span id="fluxv"></span></div>
-    <div class="note">手の皮膚の温度は34℃とします。物の「熱の伝わりやすさ（熱浸透率）」から、ふれた瞬間の皮膚表面の温度を計算するモデルです（実際は汗や時間でも変わります）。</div></div>`;
+  if(type==="skin") return skinSimHTML(q);
   if(type==="body") return `<div class="sim"><h4>🧪 実験ツール：体の熱のゆくえ（安静時）</h4>
     <div class="ctrl"><span>気温</span><input type="range" id="airT" min="10" max="40" value="30"><span class="big" id="airTv"></span>
       <span>湿度</span><input type="range" id="hum" min="10" max="100" value="60"><span class="big" id="humv"></span></div>
@@ -724,10 +730,10 @@ function simHTML(type, q){
   return "";
 }
 function startSim(type){
+  if(type==="skin") return simSkin(S.pos.tab==="choose"?S.chosen:S.pos.tab);
+  if(type==="body") return simBody();
   const cv = document.getElementById("cv"); if(!cv) return;
   if(type==="particles") return simParticles(cv);
-  if(type==="contact") return simContact(cv);
-  if(type==="body") return simBody();
   if(type==="microwave") return simMicrowave(cv);
 }
 function speedColor(v, vmax){ const t=Math.max(0,Math.min(1,v/vmax)); const h = 220 - 220*t; return `hsl(${h},90%,${55+10*t}%)`; }
@@ -808,61 +814,220 @@ function simParticles(cv){
   return ()=>cancelAnimationFrame(raf);
 }
 
-const MATS = [
-  {id:"metal", name:"🔩 鉄", e:16000, col:"#adb5bd"},
-  {id:"water", name:"💧 水・お湯", e:1600, col:"#4dabf7"},
-  {id:"plastic", name:"🧴 プラスチック", e:600, col:"#e599f7"},
-  {id:"wood", name:"🪵 木", e:380, col:"#c08a5a"},
-  {id:"foam", name:"📦 発泡スチロール", e:40, col:"#f1f3f5"},
-  {id:"air", name:"🌫️ 空気", e:5.6, col:"#a5d8ff"},
+/* ===== 皮膚モデル（共通） ===== */
+const SK_MATS = {
+  metal:  {name:"🔩 金属（鉄）", e:16000, hc:0,   col:"#adb5bd"},
+  water:  {name:"💧 水・お湯",   e:1600,  hc:200, col:"#4dabf7"},
+  plastic:{name:"🧴 プラスチック",e:600,  hc:0,   col:"#e599f7"},
+  wood:   {name:"🪵 木",         e:380,   hc:0,   col:"#c08a5a"},
+  air:    {name:"🌫️ 空気",       gas:true,        col:"#a5d8ff"},
+};
+const SK_WIND = [{n:"風なし",h:5},{n:"そよ風",h:10},{n:"扇風機",h:20}];
+const SK_PRESETS = [
+  {id:"bar",    l:"🔩 冬の鉄棒（0℃）",      m:"metal", T:0},
+  {id:"bench",  l:"🪵 冬の木のベンチ（0℃）", m:"wood",  T:0},
+  {id:"spring", l:"🌸 春の日（22℃）",       m:"air",   T:22, RH:50, w:0},
+  {id:"summer", l:"☀️ 夏の日（30℃）",       m:"air",   T:30, RH:70, w:0},
+  {id:"fan",    l:"🌀 30℃＋扇風機",         m:"air",   T:30, RH:70, w:2},
+  {id:"heat35", l:"🥵 猛暑日（35℃）",       m:"air",   T:35, RH:60, w:0},
+  {id:"pool",   l:"💧 30℃のお湯",           m:"water", T:30},
+  {id:"bath",   l:"🛁 お風呂（41℃）",        m:"water", T:41},
+  {id:"sauna",  l:"🧖 サウナ（90℃）",        m:"air",   T:90, RH:5,  w:0},
+  {id:"loyly",  l:"💨 ロウリュ後のサウナ",   m:"air",   T:90, RH:20, w:0},
+  {id:"nail",   l:"🔩 サウナのくぎ（90℃）",  m:"metal", T:90},
+  {id:"hotw",   l:"♨️ 90℃のお湯",           m:"water", T:90},
 ];
-function simContact(cv){
-  const ctx=cv.getContext("2d"),W=cv.width,H=cv.height, eSkin=1100, Tskin=34;
-  let mat = MATS[0], raf, phase=0;
-  const mats=document.getElementById("mats");
-  mats.innerHTML = MATS.map((m,i)=>`<button class="pill ${i===0?"sel":""}" data-mat="${i}">${m.name}</button>`).join("");
-  mats.onclick=e=>{const b=e.target.closest("[data-mat]"); if(!b)return; mat=MATS[+b.dataset.mat]; mats.querySelectorAll(".pill").forEach(x=>x.classList.toggle("sel",x===b)); upd();};
-  const slider=document.getElementById("objT"); slider.oninput=upd;
-  let Tc=0, flux=0, To=0;
-  function upd(){
-    To=+slider.value; document.getElementById("objTv").textContent=To+"℃";
-    Tc=(eSkin*Tskin+mat.e*To)/(eSkin+mat.e);
-    flux=(To-Tskin)*eSkin*mat.e/(eSkin+mat.e);
-    document.getElementById("skinT").textContent=Tc.toFixed(1)+"℃";
-    let f,c;
-    if(Tc>=60){f="🔥 やけど危険！";c="#ff6b6b";} else if(Tc>=45){f="😣 熱い・痛い";c="#ff922b";}
-    else if(Tc>=37){f="♨️ あたたかい";c="#ffd43b";} else if(Tc>=30){f="🙂 ほぼ何も感じない";c="#cfd6e2";}
-    else if(Tc>=15){f="❄️ つめたい";c="#74c0fc";} else {f="🥶 とてもつめたい・痛い";c="#4dabf7";}
-    const fe=document.getElementById("feel"); fe.textContent=f; fe.style.color=c;
-    const mx = 110*16000*1100/17100;
-    const w = Math.min(100, Math.abs(flux)/mx*100);
-    const fl=document.getElementById("flux"); fl.style.width=Math.max(1,w)+"%"; fl.style.background= flux>=0?"#ff6b6b":"#4dabf7";
-    document.getElementById("fluxv").textContent = Math.abs(flux)<1?"ほぼ0":(flux>0?"物→手":"手→物");
+const skPsat = T => 0.6108*Math.exp(17.27*T/(T+237.3)); // 飽和水蒸気圧 kPa
+function skBurnTime(T){ // その温度が続いたときにやけどするまでの時間の目安[s]
+  const tb=[[44,21600],[47,2700],[50,300],[55,20],[60,5],[70,1],[100,0.3]];
+  if(T<44) return Infinity;
+  for(let i=1;i<tb.length;i++) if(T<=tb[i][0]){ const [a,ta]=tb[i-1],[b,tb2]=tb[i];
+    return Math.exp(Math.log(ta)+(Math.log(tb2)-Math.log(ta))*(T-a)/(b-a)); }
+  return 0.3;
+}
+const SK_TMAX = 1800, SK_TMIN = 0.1;
+function skSimulate(P){
+  // P = {m, T, RH, w}
+  const mat = SK_MATS[P.m], C = 12000, M = 50;  // C: 皮膚の熱容量 J/m²K, M: ふだん体が逃がす熱 W/m²
+  let Ts = 34, t = 0, D = 0, burnT = null, prevTs = 34;
+  const out = [], N = 200;
+  for(let k=0;k<=N;k++){
+    const target = SK_TMIN*Math.pow(SK_TMAX/SK_TMIN, k/N);
+    while(t < target){
+      const dt = Math.min(target - t, Math.max(1e-4, t*0.01));
+      const st = skState(P, mat, Ts, t + dt);
+      Ts = (C*Ts + dt*(st.kb*37 + st.h*P.T - st.E)) / (C + dt*(st.kb + st.h));
+      t += dt;
+      D += dt / skBurnTime(skSurf(mat, Ts, P.T));
+      if(D>=1 && burnT===null) burnT = t;
+    }
+    const st = skState(P, mat, Ts, t), Tsf = skSurf(mat, Ts, P.T);
+    out.push({t, Ts:Tsf, Tdeep:Ts, q: st.h*(P.T - Ts), E: st.E, S: M - st.kb*(37 - Ts), D, burnT, rate:(Tsf-prevTs)/(t*(1-Math.pow(SK_TMIN/SK_TMAX,1/N))), h:st.h});
+    prevTs = Tsf;
+  }
+  return out;
+}
+// ふれている面の温度：皮膚と物の「熱の伝わりやすさ（熱浸透率）」で決まる（気体は皮膚の温度そのまま）
+function skSurf(mat, Tsk, T){ return mat.gas ? Tsk : (1100*Tsk + mat.e*T)/(1100 + mat.e); }
+function skState(P, mat, Ts, t){
+  const kb = Math.max(6, Math.min(45, 17 + 12*(Ts - 34)));   // 血流で体の中から運ばれる熱（暑いと血管が広がる）
+  let h, E = 0;
+  if(mat.gas){
+    h = SK_WIND[P.w||0].h;
+    const he = 12*h, pv = (P.RH/100)*skPsat(P.T), diff = skPsat(Ts) - pv;
+    if(diff > 0){ const sweat = Math.max(0, Math.min(375, 60*(Ts - 34.3))); E = Math.min(sweat, 0.45*he*diff); }
+    else E = he*diff; // 凝縮：水蒸気が皮膚の上で水にもどり熱を出す（Eが負＝熱をもらう）
+  }else{
+    h = mat.hc + mat.e/Math.sqrt(Math.PI*Math.max(t, 1e-3));   // ふれた直後ほど熱がよく流れる
+  }
+  return {kb, h, E};
+}
+function skFeel(r, P){
+  const gas = SK_MATS[P.m].gas;
+  if(r.D>=1) return {l:"🔥 やけど！", c:"#ff4d4d"};
+  if(r.Ts>=45) return {l:"😣 熱い・痛い（このままだとやけど）", c:"#ff6b6b"};
+  if(r.E<0) return {l:"♨️ 熱い！（水蒸気が熱を運んでくる）", c:"#ff922b"};
+  if(r.q>3){
+    if(gas) return (r.Ts>=38 || r.q>150) ? {l:"♨️ 熱い（まわりから熱が入ってくる）", c:"#ff922b"} : {l:"🥵 暑い（熱が入ってきて、体の熱も出ていけない）", c:"#ffa94d"};
+    return r.Ts>=41 ? {l:"♨️ 熱い", c:"#ff922b"} : r.Ts>=37 ? {l:"☺️ あたたかい〜少し熱い", c:"#ffc078"} : {l:"☺️ あたたかい", c:"#ffd43b"};
+  }
+  if(gas && r.Ts>=33 && (-r.q < 30 || r.E>8)) return {l:"🥵 暑い（体の熱が出ていきにくい）", c:"#ffa94d"};
+  if(r.rate < -0.3) return {l:"🥶 ひやっ！ つめたい", c:"#4dabf7"};
+  if(r.Ts>=32.5) return {l:"🙂 ちょうどよい", c:"#8ce99a"};
+  if(r.Ts>=30) return gas?{l:"🍃 すずしい",c:"#a5d8ff"}:{l:"❄️ ひんやり・ぬるい",c:"#a5d8ff"};
+  if(r.Ts>=20) return gas?{l:"🥶 寒い",c:"#74c0fc"}:{l:"🥶 つめたい",c:"#74c0fc"};
+  return {l:"🥶 とてもつめたい・痛い", c:"#4dabf7"};
+}
+function skWhy(r, P){
+  const m = SK_MATS[P.m], gas = m.gas;
+  if(r.E<0) return "空気中の水蒸気が皮膚にふれて水にもどるとき、凝縮熱を出す。熱がいっきに皮膚へ入ってくる。";
+  if(r.q>3){
+    if(gas && P.T>=60) return `まわりの空気の方がずっと熱いので、熱は皮膚に入ってくる。でも空気は熱を運ぶ力が小さく、汗の蒸発でも冷やしているので、皮膚は${r.Ts.toFixed(0)}℃くらいまでしか上がらない。ただし体には熱がたまっていく。`;
+    if(gas) return "まわりの空気の方が体より熱いので、熱が入ってくる。体の熱を空気へ逃がすこともできない。汗の蒸発だけがたより。";
+    if(m.e>5000) return "金属は熱をとてもよく伝えるので、熱がいっきに皮膚へ流れこむ。";
+    return "皮膚より温度が高いので、熱が皮膚に入ってくる。水は空気よりずっと熱をよく運ぶ。";
+  }
+  if(gas){
+    const out = -r.q + r.E;
+    if(r.Ts>=33 && (-r.q<30 || r.E>8)) return `まわりとの温度差が小さく、体の熱が出ていきにくい（ふだんの${(-r.q/50).toFixed(1)}倍しか出ていかない）。足りない分は汗の蒸発でおぎなう${r.E>8?"（今、汗で逃がしている）":""}。`;
+    if(P.w>0) return "風が皮膚の近くの温まった空気を入れかえるので、熱が出ていきやすくなる。";
+    return out>75 ? "温度差が大きく、体の熱がどんどん出ていく。" : "体がつくる熱と、出ていく熱がほぼつり合っている。";
+  }
+  if(m.e>5000) return "金属は熱をとてもよく伝えるので、手の熱がどんどんうばわれる。ふれた面の温度はすぐ物の温度近くまで下がる。";
+  if(m.hc) return "水は空気よりずっと熱を運ぶので、同じ温度でも体の熱がどんどん出ていく。";
+  return "熱を伝えにくい物なので、ふれた面の温度は皮膚に近いまま。うばわれる熱は少ない。";
+}
+function skFmt(t){ if(t<1) return t.toFixed(1)+"秒"; if(t<60) return Math.round(t)+"秒"; const m=Math.floor(t/60), s=Math.round(t%60); return m+"分"+(s?s+"秒":""); }
+
+function skinSimHTML(q){
+  return `<div class="sim" id="skinSim"><h4>🧪 実験ツール：さわる・入る と、皮膚はどうなる？ 何を感じる？</h4>
+    <div class="note" style="margin:0 0 6px">場面をえらぶ（自分で条件を変えることもできます）</div>
+    <div class="pill-row" id="skPre">${SK_PRESETS.map(p=>`<button class="pill" data-skp="${p.id}">${p.l}</button>`).join("")}</div>
+    <div class="ctrl"><span>ふれる物：</span><span class="pill-row" id="skMat">${Object.entries(SK_MATS).map(([k,m])=>`<button class="pill" data-skm="${k}">${m.name}</button>`).join("")}</span></div>
+    <div class="ctrl"><span>温度</span><input type="range" id="skT" min="-10" max="100"><span class="big" id="skTv"></span>
+      <span id="skAir" class="ctrl" style="margin:0"><span>湿度</span><input type="range" id="skRH" min="0" max="100" style="width:130px"><b id="skRHv"></b>
+      <span class="pill-row" id="skW">${SK_WIND.map((w,i)=>`<button class="pill" data-skw="${i}">${w.n}</button>`).join("")}</span></span></div>
+    <canvas id="skCv" width="800" height="300" style="margin-top:10px"></canvas>
+    <div class="ctrl"><button class="btn small" id="skPlay">▶ 時間をすすめる</button><span>ふれて（入って）から</span>
+      <input type="range" id="skTime" min="0" max="200" value="0" style="flex:1;min-width:160px"><span class="big" id="skTimev" style="font-size:22px"></span></div>
+    <div class="sk-out">
+      <div><div class="readout">皮膚の表面の温度</div><div class="big" id="skTs"></div></div>
+      <div style="flex:1"><div class="readout">感じ方</div><div class="big" id="skFeel" style="font-size:24px"></div><div id="skWhy" class="readout" style="margin-top:2px"></div></div>
+    </div>
+    <div class="mrow"><span id="skQl">熱の流れ</span><div class="meter"><i id="skQ"></i></div><span id="skQv"></span></div>
+    <div class="mrow" id="skErow"><span>💦 汗の蒸発で出ていく熱</span><div class="meter"><i id="skE" style="background:#63e6be"></i></div><span id="skEv"></span></div>
+    <div class="mrow" id="skBrow"><span>⚖️ 体の熱を逃がせている割合<br><small style="color:#9aa5b5">100%未満だと体に熱がこもる</small></span><div class="meter"><i id="skB"></i></div><span id="skBv"></span></div>
+    <div class="note">「○倍」は、すずしい部屋で体がふだん皮膚から逃がしている熱（1秒・1 m²あたり約50 J）とくらべた大きさ。皮膚ははじめ34℃。
+    空気はむき出しの肌の場合、さわる物は手のひらでふれた場合です。熱の伝わりやすさ・汗・血流をとり入れた目安のモデルで、実際は日光（放射）や体調でも変わります。
+    ${q==="q4"?"ロウリュの水蒸気は、実際には数十秒〜数分でおさまります。":""}</div></div>`;
+}
+function simSkin(q){
+  const def = {q2:"bar", q3:"summer", q4:"sauna"}[q] || "bar";
+  let P = Object.assign({RH:50, w:0}, SK_PRESETS.find(p=>p.id===def));
+  let out = [], idx = 0, playing = false, raf, last = 0;
+  const cv = document.getElementById("skCv"), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  const $s = id => document.getElementById(id);
+  function syncUI(preset){
+    document.querySelectorAll("[data-skp]").forEach(b=>b.classList.toggle("sel", b.dataset.skp===preset));
+    document.querySelectorAll("[data-skm]").forEach(b=>b.classList.toggle("sel", b.dataset.skm===P.m));
+    document.querySelectorAll("[data-skw]").forEach(b=>b.classList.toggle("sel", +b.dataset.skw===P.w));
+    $s("skT").value = P.T; $s("skTv").textContent = P.T+"℃";
+    $s("skRH").value = P.RH; $s("skRHv").textContent = P.RH+"%";
+    $s("skAir").style.display = SK_MATS[P.m].gas ? "" : "none";
+    $s("skBrow").style.display = $s("skErow").style.display = SK_MATS[P.m].gas ? "" : "none";
+  }
+  function recompute(preset, autoplay){
+    syncUI(preset); out = skSimulate(P); idx = 0;
+    if(autoplay){ playing = true; $s("skPlay").textContent = "⏸ とめる"; }
+    show();
+  }
+  function show(){
+    const r = out[Math.round(idx)], f = skFeel(r, P);
+    $s("skTime").value = Math.round(idx); $s("skTimev").textContent = skFmt(r.t);
+    $s("skTs").textContent = r.Ts.toFixed(1)+"℃";
+    $s("skFeel").textContent = f.l; $s("skFeel").style.color = f.c;
+    $s("skWhy").textContent = "なぜ？ → " + skWhy(r, P);
+    const ratio = v => Math.abs(v)/50, w = v => Math.min(100, Math.sqrt(ratio(v)/40)*100);
+    const fmtR = v => { const x = ratio(v); return x>=10 ? Math.round(x)+"倍" : x.toFixed(1)+"倍"; };
+    if(r.q>0){ $s("skQl").textContent="🔥 まわり→皮膚 に入る熱"; $s("skQ").style.background="#ff6b6b"; }
+    else { $s("skQl").textContent="🌬️ 皮膚→まわり へ出る熱"; $s("skQ").style.background="#4dabf7"; }
+    $s("skQ").style.width = w(r.q)+"%"; $s("skQv").textContent = fmtR(r.q);
+    if(r.E>=0){ $s("skE").style.width = w(r.E)+"%"; $s("skE").style.background="#63e6be"; $s("skEv").textContent = fmtR(r.E); }
+    else { $s("skE").style.width = w(r.E)+"%"; $s("skE").style.background="#ff6b6b"; $s("skEv").textContent = "逆に"+fmtR(r.E)+"入る"; }
+    const bal = Math.max(0, (-r.q + r.E)/50);
+    $s("skB").style.width = Math.min(100, bal/2*100)+"%"; $s("skB").style.background = bal>=1 ? "#69db7c" : "#ff922b";
+    $s("skBv").textContent = r.q>3 ? "0%（逆に入る）" : Math.round(bal*100)+"%";
+    $s("skBrow").title = "100%未満だと、体に熱がたまっていく";
+    draw();
   }
   function draw(){
-    phase+=0.04; ctx.fillStyle="#11151c"; ctx.fillRect(0,0,W,H);
-    // 手
-    ctx.fillStyle="#f8c9a0"; ctx.beginPath(); ctx.roundRect(40,40,280,120,30); ctx.fill();
-    ctx.fillStyle="#5c3d2e"; ctx.font="bold 20px sans-serif"; ctx.fillText("✋ 手（34℃）",100,108);
-    // 物
-    ctx.fillStyle=mat.col; ctx.globalAlpha= mat.id==="air"?0.35:1; ctx.fillRect(W-330,30,290,140); ctx.globalAlpha=1;
-    ctx.fillStyle="#1f2430"; ctx.font="bold 20px sans-serif"; ctx.fillText(mat.name.replace(/^\S+\s/,"")+`（${To}℃）`,W-300,108);
-    // 矢印（熱の流れ）
-    const n = Math.min(12, Math.round(Math.abs(flux)/9000*12+ (Math.abs(flux)>1?1:0)));
-    const dir = flux>0?-1:1;
-    for(let i=0;i<n;i++){
-      const t=((phase*(0.6+Math.abs(flux)/40000))+i/n)%1;
-      const x = dir>0 ? 330+t*(W-680) : W-350-t*(W-680);
-      const y = 60+ (i%4)*28;
-      ctx.fillStyle = flux>0?"#ff6b6b":"#74c0fc"; ctx.globalAlpha = Math.sin(t*Math.PI);
-      ctx.beginPath(); ctx.moveTo(x+12*dir,y); ctx.lineTo(x-8*dir,y-8); ctx.lineTo(x-8*dir,y+8); ctx.fill();
-    }
-    ctx.globalAlpha=1;
-    ctx.fillStyle="#cfd6e2"; ctx.font="15px sans-serif";
-    ctx.fillText(Math.abs(flux)<1?"熱はほとんど移動しない":(flux>0?"熱：物 → 手":"熱：手 → 物"), W/2-70, 190);
-    raf=requestAnimationFrame(draw);
+    const L = 70, R = W-20, T0 = 20, B = H-40;
+    const lo = Math.min(0, P.T, ...out.map(o=>o.Ts)) , hi = Math.max(50, P.T, ...out.map(o=>o.Ts));
+    const ymin = Math.floor((lo-2)/10)*10, ymax = Math.ceil((hi+3)/10)*10;
+    const X = t => L + (Math.log10(t) - Math.log10(SK_TMIN)) / (Math.log10(SK_TMAX) - Math.log10(SK_TMIN)) * (R-L);
+    const Y = v => B - (v - ymin)/(ymax - ymin)*(B - T0);
+    ctx.fillStyle = "#11151c"; ctx.fillRect(0,0,W,H);
+    const band = (a,b,col,txt) => { const y1=Y(Math.min(b,ymax)), y2=Y(Math.max(a,ymin)); if(y2<=y1) return;
+      ctx.fillStyle=col; ctx.fillRect(L,y1,R-L,y2-y1); ctx.fillStyle="#ffffff99"; ctx.font="12px sans-serif"; ctx.fillText(txt, R-110, y1+14); };
+    band(60,999,"rgba(255,77,77,.22)","やけど危険（60℃〜）");
+    band(45,60,"rgba(255,146,43,.18)","熱い・痛い（45℃〜）");
+    band(32.5,37,"rgba(105,219,124,.15)","ちょうどよい");
+    ctx.strokeStyle="#3a4252"; ctx.lineWidth=1; ctx.fillStyle="#9aa5b5"; ctx.font="12px sans-serif";
+    for(let v=ymin; v<=ymax; v+=10){ ctx.beginPath(); ctx.moveTo(L,Y(v)); ctx.lineTo(R,Y(v)); ctx.stroke(); ctx.fillText(v+"℃", 26, Y(v)+4); }
+    [[0.1,"0.1秒"],[1,"1秒"],[10,"10秒"],[60,"1分"],[600,"10分"],[1800,"30分"]].forEach(([t,s])=>{
+      ctx.beginPath(); ctx.moveTo(X(t),T0); ctx.lineTo(X(t),B); ctx.stroke(); ctx.fillText(s, X(t)-14, B+16); });
+    ctx.fillText("ふれてから（入ってから）の時間 →", R-210, B+32);
+    // まわりの温度
+    ctx.setLineDash([6,6]); ctx.strokeStyle="#ffd43b"; ctx.beginPath(); ctx.moveTo(L,Y(P.T)); ctx.lineTo(R,Y(P.T)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle="#ffd43b"; ctx.fillText(`まわりの温度 ${P.T}℃`, L+6, Y(P.T)-6);
+    // 皮膚温度
+    ctx.strokeStyle="#ff8787"; ctx.lineWidth=3; ctx.beginPath();
+    for(let i=0;i<=Math.round(idx);i++){ const o=out[i]; i?ctx.lineTo(X(o.t),Y(o.Ts)):ctx.moveTo(X(o.t),Y(o.Ts)); } ctx.stroke();
+    const r = out[Math.round(idx)];
+    ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(X(r.t),Y(r.Ts),6,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle="#ff8787"; ctx.font="bold 13px sans-serif"; ctx.fillText("皮膚の表面の温度", L+6, 14);
+    if(r.burnT!=null || out[out.length-1].burnT!=null){ const bt = out[out.length-1].burnT; ctx.strokeStyle="#ff4d4d"; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(X(Math.max(bt,SK_TMIN)),T0); ctx.lineTo(X(Math.max(bt,SK_TMIN)),B); ctx.stroke();
+      ctx.fillStyle="#ff4d4d"; ctx.fillText("🔥 やけど", X(Math.max(bt,SK_TMIN))+4, T0+30); }
   }
-  upd(); draw();
+  function loop(ts){
+    if(playing){ const dt = last ? (ts-last)/1000 : 0; idx = Math.min(out.length-1, idx + dt*28);
+      if(idx>=out.length-1){ playing=false; $s("skPlay").textContent="↺ もう一度"; } show(); }
+    last = ts; raf = requestAnimationFrame(loop);
+  }
+  const box = document.getElementById("skinSim");
+  box.addEventListener("click", e=>{
+    const b = e.target.closest("button"); if(!b) return;
+    if(b.dataset.skp){ P = Object.assign({RH:50, w:0}, SK_PRESETS.find(p=>p.id===b.dataset.skp)); recompute(b.dataset.skp, true); }
+    if(b.dataset.skm){ P.m = b.dataset.skm; if(P.m!=="air"){ P.w=0; } recompute(null, true); }
+    if(b.dataset.skw){ P.w = +b.dataset.skw; recompute(null, true); }
+    if(b.id==="skPlay"){ if(idx>=out.length-1) idx=0; playing=!playing; b.textContent = playing?"⏸ とめる":"▶ 時間をすすめる"; }
+  });
+  $s("skT").oninput = e=>{ P.T = +e.target.value; recompute(null, false); };
+  $s("skRH").oninput = e=>{ P.RH = +e.target.value; recompute(null, false); };
+  $s("skTime").oninput = e=>{ idx = +e.target.value; playing=false; $s("skPlay").textContent="▶ 時間をすすめる"; show(); };
+  recompute(def, true);
+  raf = requestAnimationFrame(loop);
   return ()=>cancelAnimationFrame(raf);
 }
 
@@ -954,7 +1119,7 @@ function afterRender(){
   if(g2) g2.oninput = e=>{ S.group=e.target.value; $("#groupName").value=S.group; save(); };
   const p = S.pos;
   let q = p.tab==="choose"?S.chosen:p.tab;
-  if(QUESTIONS[q] && p.step===2){ const st = startSim(QUESTIONS[q].sim); if(typeof st==="function") simStop=st; }
+  if(QUESTIONS[q] && p.step===2){ const stops = [].concat(QUESTIONS[q].sim).map(startSim).filter(f=>typeof f==="function"); if(stops.length) simStop=()=>stops.forEach(f=>f()); }
   if(p.tab==="extra") bindExtra();
 }
 
