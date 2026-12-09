@@ -287,7 +287,7 @@ const QUESTIONS = {
     links:[
       ["環境省 熱中症予防情報サイト（暑さ指数WBGT）","https://www.wbgt.env.go.jp/"],
     ],
-    sim:"body",
+    sim:null,
     whySeed:"例：「汗が蒸発すると体が冷える」→ なぜ蒸発すると冷えるの？ → 液体の分子が気体になるとき、何が起きている？",
     explain:`<p>人の体は、生きているだけで約100 W（安静時）の熱をつくっています。体温を一定に保つには、<b>つくった熱を同じだけ外へ逃がす</b>必要があります。</p>
 <p>熱は温度差があるほど速く移動します。皮膚（約34℃）と気温30℃の差は小さいので、<b>空気へ逃げる熱が少なくなります</b>。足りない分は汗の蒸発（<b>気化熱</b>）で逃がしますが、湿度が高いと汗が蒸発しにくく、熱が体にたまって「暑い」と感じます。</p>
@@ -708,14 +708,6 @@ function simHTML(type, q){
     <canvas id="cv" width="800" height="340"></canvas>
     <div class="ctrl" id="pctrl"></div>
     <div class="note">● 色は粒子の速さ（青＝おそい、赤＝速い）。見やすくするため、温度による速さの差を実際より強調しています。本物の粒子は見えないくらい小さく、数もずっと多いです。</div></div>`;
-  if(type==="body") return `<div class="sim"><h4>🧪 実験ツール：体の熱のゆくえ（安静時）</h4>
-    <div class="ctrl"><span>気温</span><input type="range" id="airT" min="10" max="40" value="30"><span class="big" id="airTv"></span>
-      <span>湿度</span><input type="range" id="hum" min="10" max="100" value="60"><span class="big" id="humv"></span></div>
-    <div class="mrow"><span>🔥 体がつくる熱</span><div class="meter"><i id="m1" style="background:#ff922b"></i></div><span id="v1"></span></div>
-    <div class="mrow"><span>🌬️ 温度差で逃げる熱</span><div class="meter"><i id="m2" style="background:#4dabf7"></i></div><span id="v2"></span></div>
-    <div class="mrow"><span>💦 汗で逃がせる熱(最大)</span><div class="meter"><i id="m3" style="background:#63e6be"></i></div><span id="v3"></span></div>
-    <div class="box" id="verdict" style="background:#2c3342;margin-top:10px"></div>
-    <div class="note">皮膚34℃・服を着て安静にしているときの、おおまかな目安のモデルです（数値は概算）。</div></div>`;
   if(type==="microwave") return `<div class="sim"><h4>🧪 実験ツール：マイクロ波と水分子</h4>
     <div class="ctrl"><span class="pill-row"><button class="pill sel" data-mw="water">💧 水（液体）</button><button class="pill" data-mw="ice">🧊 氷</button><button class="pill" data-mw="dish">🍽️ お皿（水が少ない）</button></span>
       <button class="btn small" id="mwOn">▶ 電子レンジ ON</button><button class="btn small sub" id="mwReset">リセット</button></div>
@@ -725,7 +717,6 @@ function simHTML(type, q){
   return "";
 }
 function startSim(type){
-  if(type==="body") return simBody();
   const cv = document.getElementById("cv"); if(!cv) return;
   if(type==="particles") return simParticles(cv);
   if(type==="microwave") return simMicrowave(cv);
@@ -806,29 +797,6 @@ function simParticles(cv){
   function loop(){ step(); draw(); raf=requestAnimationFrame(loop); }
   loop();
   return ()=>cancelAnimationFrame(raf);
-}
-
-function simBody(){
-  const a=document.getElementById("airT"), h=document.getElementById("hum");
-  const ps = T=>0.6108*Math.exp(17.27*T/(T+237.3)); // 飽和水蒸気圧 kPa
-  function upd(){
-    const T=+a.value, RH=+h.value/100;
-    document.getElementById("airTv").textContent=T+"℃"; document.getElementById("humv").textContent=h.value+"%";
-    const make=100, conv=9*(34-T), evap=Math.max(0,30*(ps(34)-RH*ps(T)));
-    const sc=v=>Math.max(0,Math.min(100,v/220*100));
-    document.getElementById("m1").style.width=sc(make)+"%"; document.getElementById("v1").textContent=make+" W";
-    document.getElementById("m2").style.width=sc(conv)+"%"; document.getElementById("v2").textContent=(conv<0?"もらう ":"")+Math.abs(Math.round(conv))+" W";
-    document.getElementById("m2").style.background= conv<0?"#ff6b6b":"#4dabf7";
-    document.getElementById("m3").style.width=sc(evap)+"%"; document.getElementById("v3").textContent=Math.round(evap)+" W";
-    const need=make-conv; let msg;
-    if(need<=0) msg=`😌 <b>温度差だけで熱を十分に逃がせる。</b>汗をかかなくてよい（${conv>make*1.6?"寒く感じる":"快適〜すずしい"}）。`;
-    else if(evap>=need*1.3) msg=`😅 <b>温度差だけでは ${Math.round(need)} W 足りない。</b>汗の蒸発でおぎなえるので、汗をかけば体温を保てる。でも「暑い」と感じる。`;
-    else if(evap>=need) msg=`🥵 <b>汗をフル回転させて、やっと熱を逃がせる。</b>とても暑い！`;
-    else msg=`🚨 <b>熱を逃がしきれず、体に熱がたまっていく！</b>熱中症の危険。${conv<0?"空気から熱をもらってしまっている。":"湿度が高く汗が蒸発しにくい。"}`;
-    document.getElementById("verdict").innerHTML=msg;
-  }
-  a.oninput=upd; h.oninput=upd; upd();
-  return null;
 }
 
 function simMicrowave(cv){
