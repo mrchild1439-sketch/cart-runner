@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>気体分子の運動と2乗平均速度</title>
+<meta name="claude:search" content="高校物理「気体分子の運動」の授業用ページ。箱の中を飛び回る分子のシミュレーションを見ながら、穴埋め問題に答えて圧力の式と2乗平均速度の式を一歩ずつ導出する。タブで単元が分かれ、壁との衝突・衝突回数・力のならし・3方向の等分配・状態方程式との比較を順に学ぶ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f4ef,#0f1519);--ink:light-dark(#15212b,#e8eef2);--mut:light-dark(#5a6670,#9aa9b4);
+  --card:light-dark(#ffffff,#172129);--line:light-dark(#d9dbd3,#2b3944);--sim:light-dark(#eaf1f3,#0a1014);
+  --main:light-dark(#0c5a66,#0f6f7e);--acc:#f0532f;--sup:light-dark(#2a78c8,#5aa6f0);
+  --ok:light-dark(#178a4c,#3fcf83);--ng:light-dark(#cc2f2f,#ff6b6b);--rev:light-dark(#b0650a,#f0b14a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 "Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+.scroll{overflow-x:auto}
+var{font-family:"Times New Roman","STIX Two Text",serif;font-style:italic;font-size:1.12em;padding:0 .04em}
+sub,sup{font-size:.68em}
+.ss{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1;margin-left:.05em}
+.ss sup,.ss sub{font-size:.62em;position:static}
+.ov{display:inline-block;border-top:1.6px solid currentColor;padding-top:1px;line-height:1.15;margin:0 .05em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 .12em}
+.fr>i{font-style:normal;padding:0 .2em}.fr>i:first-child{border-bottom:1.6px solid currentColor}
+.rt{white-space:nowrap}.rt>span{display:inline-block;border-top:1.6px solid currentColor;padding:2px .15em 0}
+
+header{background:var(--main);color:#fff}
+.hin{max-width:1240px;margin:0 auto;padding:22px 20px 8px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(26px,4.4vw,44px);line-height:1.1;margin:0;font-weight:900;letter-spacing:.01em}
+.hin p{margin:8px 0 0;opacity:.85;max-width:60ch}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools b{font-size:15px;background:#ffffff22;padding:8px 12px;border-radius:999px}
+.tools button{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #ffffff88;background:transparent;color:#fff}
+.tools button[aria-pressed=true]{background:#fff;color:var(--main)}
+nav.tabs{max-width:1240px;margin:0 auto;display:flex;gap:4px;padding:10px 12px 0}
+nav.tabs a{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:8px 14px 10px;color:#fff;text-decoration:none;border-radius:12px 12px 0 0;opacity:.78;min-height:44px}
+nav.tabs a small{font-size:13px;opacity:.85}
+nav.tabs a span{font-weight:700;font-size:15px;white-space:nowrap}
+nav.tabs a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+nav.tabs a.done small::after{content:" ✓";color:var(--ok);font-weight:900}
+nav.tabs a:focus-visible,button:focus-visible,.bl:focus-visible,input:focus-visible{outline:3px solid var(--sup);outline-offset:2px}
+
+main{max-width:1240px;margin:0 auto;padding:18px 20px 48px}
+.tab{display:none}.tab.on{display:block}
+.lead{max-width:880px;margin-bottom:16px}
+.lead h2{font-size:clamp(24px,3.4vw,34px);line-height:1.15;margin:0 0 6px;font-weight:900}
+.lead p{margin:0;color:var(--mut)}
+.grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:901px){.sim{position:sticky;top:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+canvas{display:block;width:100%;border-radius:10px;background:var(--sim)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;padding:12px 4px 2px;align-items:center}
+.ctl label{flex:1 1 180px;font-size:15px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px}
+.ctl output{font-weight:700;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--main);height:28px}
+.ctl .ck{flex:0 1 auto;display:flex;align-items:center;gap:6px;justify-content:flex-start}
+.ck input{width:20px;height:20px;accent-color:var(--main)}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--main);background:transparent;color:var(--ink);font-weight:700}
+.btn.pri{background:var(--main);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:10px}
+.stats div{background:var(--sim);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--mut);line-height:1.3}
+.stats b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:2px}
+.meter{display:flex;align-items:center;gap:12px;padding:12px 4px 0;flex-wrap:wrap}
+.meter span{font-size:14px;color:var(--mut)}
+.meter b{font-size:34px;font-variant-numeric:tabular-nums;line-height:1;color:var(--acc)}
+.meter i{flex:1 1 160px;height:14px;background:var(--sim);border-radius:7px;overflow:hidden}
+.meter u{display:block;height:100%;background:var(--acc);width:25%;transition:width .2s}
+.bars{padding-top:10px;display:grid;gap:6px}
+.bars div{display:grid;grid-template-columns:6.2em minmax(0,1fr) 4.2em;align-items:center;gap:8px;font-size:15px}
+.bars .tr{height:20px;background:var(--sim);border-radius:5px;position:relative;overflow:hidden}
+.bars .tr u{position:absolute;inset:0 auto 0 0;background:var(--sup);width:0}
+.bars .tr.third::after{content:"";position:absolute;top:0;bottom:0;left:calc(100%/3*1.5);border-left:2px dashed var(--acc)}
+.bars em{font-style:normal;font-variant-numeric:tabular-nums;text-align:right}
+.note{font-size:13.5px;color:var(--mut);margin:6px 4px 0}
+
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:14px;position:relative;transition:opacity .3s}
+.step h3{margin:0 0 6px;font-size:15px;color:var(--main);font-weight:900}
+:root[data-theme=dark] .step h3{color:#5fc4d3}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .step h3{color:#5fc4d3}}
+.step p{margin:6px 0}
+.step.lock{opacity:.28;pointer-events:none;user-select:none}
+.step.lock::after{content:"前の問題に正解すると開きます";position:absolute;right:14px;top:12px;font-size:13px;color:var(--mut)}
+.step.done{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.eq{text-align:center;font-size:1.12em;margin:10px 0;line-height:2.5;overflow-x:auto}
+.box{background:color-mix(in srgb,var(--main) 10%,var(--card));border-radius:12px;padding:10px 14px;margin:8px 0}
+ul.model{margin:6px 0;padding-left:1.2em}
+.goal{background:var(--main);color:#fff;border:0}
+.goal h3{color:#fff!important}
+.goal .eq{font-size:1.4em}
+
+.bl{display:inline-flex;align-items:center;justify-content:center;min-width:3.4em;min-height:2.1em;padding:2px .5em;margin:2px .15em;border:2px dashed var(--sup);border-radius:9px;background:color-mix(in srgb,var(--sup) 8%,transparent);cursor:pointer;vertical-align:middle;font-weight:700;color:var(--sup);line-height:1.3}
+.bl:hover{background:color-mix(in srgb,var(--sup) 16%,transparent)}
+.bl.ok{border-style:solid;border-color:var(--ok);color:var(--ink);background:color-mix(in srgb,var(--ok) 10%,transparent);cursor:default;font-weight:500}
+.bl.rev{border-color:var(--rev);color:var(--ink);font-weight:500;background:color-mix(in srgb,var(--rev) 10%,transparent)}
+.bl.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.nq{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;vertical-align:middle}
+.nq input{width:7em;font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:9px;border:2px solid var(--sup);background:var(--card);color:var(--ink)}
+.nq.ok input{border-color:var(--ok)}
+.nq em{font-style:normal;font-size:14px;font-weight:700}
+.nq em.ng{color:var(--ng)}.nq em.ok{color:var(--ok)}.nq em.rv{color:var(--rev)}
+#pop{position:absolute;z-index:20;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 12px 32px #0004;display:flex;flex-wrap:wrap;gap:6px;max-width:min(92vw,480px)}
+#pop[hidden]{display:none}
+#pop button{min-height:46px;min-width:4em;padding:4px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:17px}
+#pop button:hover{border-color:var(--sup)}
+#pop button.ng{border-color:var(--ng);color:var(--ng);text-decoration:line-through;opacity:.6}
+.pnav{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.legend div{background:var(--sim);border-radius:10px;padding:8px 12px;font-size:14px}
+.legend b{font-size:18px;margin-right:6px}
+svg text{fill:var(--ink);font-family:inherit}
+.flow{list-style:none;margin:0;padding:0;display:grid;gap:26px;max-width:860px}
+.flow li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;display:grid;grid-template-columns:9em minmax(0,1fr);gap:4px 16px;align-items:center;position:relative}
+.flow li+li::before{content:"↓";position:absolute;top:-25px;left:4.2em;color:var(--acc);font-weight:900;font-size:20px}
+.flow li b{color:var(--main)}
+.flow li .eq{text-align:left;margin:0}
+.flow li.last{background:var(--main);color:#fff;border:0}.flow li.last b{color:#fff}
+@media(max-width:600px){.flow li{grid-template-columns:minmax(0,1fr)}.stats b{font-size:18px}}
+.prog{display:grid;gap:6px;max-width:560px;margin-top:18px}
+.prog div{display:grid;grid-template-columns:9em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:15px}
+.prog span{height:12px;background:var(--sim);border-radius:6px;overflow:hidden}.prog u{display:block;height:100%;background:var(--ok)}
+.prog em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){#cvH{aspect-ratio:1/1!important}#cvC{aspect-ratio:16/11!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hin">
+    <div>
+      <h1>分子の運動から<br>2乗平均速度を導く</h1>
+      <p>気体分子運動論｜シミュレーションを動かしながら、空欄をうめて式を完成させよう</p>
+    </div>
+    <div class="tools">
+      <b id="score">0 / 0 正解</b>
+      <button id="teach" aria-pressed="false">解答を表示</button>
+      <button id="reset">リセット</button>
+    </div>
+  </div>
+  <nav class="tabs scroll" id="tabs" aria-label="単元"></nav>
+</header>
+
+<main id="main">
+
+<!-- ============ 1 導入 ============ -->
+<section class="tab" id="intro" data-t="圧力の正体">
+  <div class="lead">
+    <h2>気体の圧力は、分子の衝突から生まれる</h2>
+    <p>箱の中を飛び回る分子を観察しよう。右の壁（ピストン）に分子がぶつかるたび、壁は少しずつ押される。分子の数・温度・箱の幅を変えて、圧力がどう変わるか確かめよう。</p>
+  </div>
+  <div class="grid">
+    <div class="sim card">
+      <canvas id="cvP" style="aspect-ratio:16/10"></canvas>
+      <div class="meter"><span>圧力（はじめの状態を 1 とする）</span><b id="pOut">1.00</b><i><u id="pBar"></u></i></div>
+      <div class="ctl">
+        <label><span>分子の数</span> <output id="pNo"></output><input type="range" id="pN" min="10" max="240" step="10" value="60"></label>
+        <label><span>温度</span> <output id="pTo"></output><input type="range" id="pT" min="100" max="1200" step="50" value="300"></label>
+        <label><span>箱の幅（体積）</span> <output id="pLo"></output><input type="range" id="pL" min="0.5" max="1.5" step="0.05" value="1"></label>
+        <button class="btn pp" data-k="P">一時停止</button>
+      </div>
+      <p class="note">分子の色は速さを表す（青：遅い → 赤：速い）。圧力は数秒かけて落ち着く。</p>
+    </div>
+    <div class="qs">
+      <div class="step">
+        <h3>問1　理想気体のモデル</h3>
+        <ul class="model">
+          <li>分子の大きさは無視できる（質点として扱う）</li>
+          <li>分子間力ははたらかない</li>
+          <li>分子と壁との衝突は <b class="bl" data-a="1" data-o="完全非弾性衝突|弾性衝突|非弾性衝突"></b>（はね返り係数 <var>e</var> = <b class="bl" data-a="2" data-o="0|0.5|1"></b>）</li>
+        </ul>
+        <p>箱の中の分子は <b class="bl" data-a="1" data-o="すべて同じ向き・速さで|いろいろな向き・速さで|ほとんど止まったまま"></b> 飛び回っている。</p>
+      </div>
+      <div class="step">
+        <h3>問2　圧力の正体</h3>
+        <p>気体が壁を押す力は、たくさんの分子が壁に <b class="bl" data-a="0" data-o="衝突する|引き寄せられる|しみこむ"></b> ときに壁が受ける力の合計である。</p>
+        <p>圧力とは、壁が受ける <b class="bl" data-a="2" data-o="力 × 面積|力 ÷ 体積|力 ÷ 面積"></b> のことである。</p>
+      </div>
+      <div class="step">
+        <h3>問3　シミュレーションで実験</h3>
+        <p>分子の数を 2 倍にすると、圧力は <b class="bl" data-a="0" data-o="約 2 倍|約 4 倍|約 1/2 倍|変わらない"></b> になる。</p>
+        <p>箱の幅（体積）を 2 倍にすると、圧力は <b class="bl" data-a="3" data-o="約 2 倍|約 4 倍|変わらない|約 1/2 倍"></b> になる。</p>
+        <p>温度を上げる（分子が速くなる）と、圧力は <b class="bl" data-a="1" data-o="小さくなる|大きくなる|変わらない"></b>。</p>
+      </div>
+      <div class="step goal">
+        <h3>この授業のゴール</h3>
+        <p>分子1個の運動（ニュートンの運動の法則）から出発して、圧力の式をつくり、温度とつなげて次の式を導く。</p>
+        <div class="eq">((√{av^})) = ((√[[3{R}{T}//{M}]]))</div>
+        <p>{v^} の平均 {av^} の平方根 ((√{av^})) を <b class="bl" data-a="1" data-o="最大の速さ|2乗平均速度|平均の加速度"></b> という。</p>
+      </div>
+    </div>
+  </div>
+  <div class="pnav"><span></span><button class="btn pri next">次へ：1回の衝突 →</button></div>
+</section>
+
+<!-- ============ 2 1回の衝突 ============ -->
+<section class="tab" id="hit" data-t="1回の衝突">
+  <div class="lead">
+    <h2>1回の衝突で、壁は 2<var>m</var><var>v</var><sub>x</sub> の力積を受ける</h2>
+    <p>1辺 {L} の立方体容器に、質量 {m} の分子が1個。速度を ({vx}, {vy}, {vz}) とし、x軸に垂直な右の壁 S との衝突に注目する。衝突の前後で速度と運動量のどこが変わるかを見よう。</p>
+  </div>
+  <div class="grid">
+    <div class="sim card">
+      <canvas id="cvH" style="aspect-ratio:16/12"></canvas>
+      <div class="ctl">
+        <button class="btn pp" data-k="H">一時停止</button>
+        <button class="btn" id="hAgain">はじめから</button>
+        <label class="ck"><input type="checkbox" id="hComp" checked>速度を成分に分ける</label>
+      </div>
+      <p class="note">下の段は運動量の x 成分。右向きを正とする。空欄に正解するとラベルが表示される。</p>
+    </div>
+    <div class="qs">
+      <div class="step">
+        <h3>問1　衝突後の速度</h3>
+        <p>壁はなめらかで、衝突は弾性衝突とする。</p>
+        <p>衝突後の速度の x 成分は <b class="bl" id="h-v" data-a="1" data-o="{vx}|−{vx}|0|−2{vx}"></b> になる。</p>
+        <p>y 成分・z 成分は <b class="bl" data-a="2" data-o="逆向きになる|0 になる|変化しない"></b>。</p>
+      </div>
+      <div class="step">
+        <h3>問2　分子の運動量の変化</h3>
+        <p>運動量の x 成分は、衝突前 {m}{vx} → 衝突後 <b class="bl" id="h-p2" data-a="0" data-o="−{m}{vx}|{m}{vx}|0"></b></p>
+        <p>運動量の変化 ＝（後）−（前）＝ <b class="bl" id="h-dp" data-a="1" data-o="2{m}{vx}|−2{m}{vx}|0|−{m}{vx}"></b></p>
+        <div class="box">運動量の変化 ＝ 受けた力積。分子は壁から −x 向きに大きさ 2{m}{vx} の力積を受けた。</div>
+      </div>
+      <div class="step">
+        <h3>問3　壁が受ける力積</h3>
+        <p><b class="bl" data-a="2" data-o="エネルギー保存則|慣性の法則|作用・反作用の法則"></b> より、壁が分子から受ける力積は</p>
+        <div class="eq">x 成分：<b class="bl" id="h-w" data-a="1" data-o="−2{m}{vx}|2{m}{vx}|{m}{vx}|0"></b>　（+x 向き）</div>
+      </div>
+    </div>
+  </div>
+  <div class="pnav"><button class="btn prev">← 前へ</button><button class="btn pri next">次へ：衝突の回数 →</button></div>
+</section>
+
+<!-- ============ 3 衝突の回数 ============ -->
+<section class="tab" id="count" data-t="衝突の回数">
+  <div class="lead">
+    <h2>時間 <var>t</var> の間に、壁には <var>v</var><sub>x</sub><var>t</var>/2<var>L</var> 回ぶつかる</h2>
+    <p>y・z 方向の壁との衝突は、x 方向の速さ {vx} を変えない。だから x 方向だけを見ると、分子は左右の壁の間を速さ {vx} で往復しているのと同じ。下の軸に映る「x 方向の影」を見よう。</p>
+  </div>
+  <div class="grid">
+    <div class="sim card">
+      <canvas id="cvC" style="aspect-ratio:16/8.4"></canvas>
+      <div class="stats">
+        <div>経過時間 <var>t</var><b id="cT">0.0 s</b></div>
+        <div>右の壁に当たった回数<b id="cN">0 回</b></div>
+        <div><span id="cFl">予想：？</span><b id="cP">—</b></div>
+      </div>
+      <div class="ctl">
+        <label><span>容器の長さ <var>L</var></span> <output id="cLo"></output><input type="range" id="cL" min="0.3" max="1" step="0.05" value="0.5"></label>
+        <label><span>速度の x 成分 {vx}</span> <output id="cVo"></output><input type="range" id="cV" min="0.2" max="2" step="0.1" value="1"></label>
+        <button class="btn pp" data-k="C">一時停止</button>
+        <button class="btn" id="cReset">時間をリセット</button>
+      </div>
+      <p class="note">スローモーション（{vx} は実際の分子よりずっと遅くしてある）。</p>
+    </div>
+    <div class="qs">
+      <div class="step">
+        <h3>問1　1往復の距離と時間</h3>
+        <p>右の壁に当たってから、次に右の壁に当たるまでに x 方向に進む距離は <b class="bl" id="c-d" data-a="1" data-o="{L}|2{L}|4{L}|[[{L}//2]]"></b></p>
+        <p>そのためにかかる時間は <b class="bl" id="c-T" data-a="2" data-o="[[{L}//{vx}]]|[[{vx}//2{L}]]|[[2{L}//{vx}]]|2{L}{vx}"></b></p>
+      </div>
+      <div class="step">
+        <h3>問2　時間 <var>t</var> の間の衝突回数</h3>
+        <p>時間 {t} の間に右の壁に当たる回数は</p>
+        <div class="eq">{t} ÷ [[2{L}//{vx}]] ＝ <b class="bl" id="c-n" data-a="1" data-o="[[2{L}{t}//{vx}]]|[[{vx}{t}//2{L}]]|[[{vx}{t}//{L}]]|{vx}{t}"></b></div>
+        <p>シミュレーションの「当たった回数」と比べよう。時間 {t} が長いほど、式の値とよく一致する。</p>
+      </div>
+      <div class="step">
+        <h3>問3　実際の分子で計算</h3>
+        <p>{vx} = 500 m/s、{L} = 0.10 m のとき、1.0 秒間に右の壁に当たる回数は？</p>
+        <p><span class="nq" data-v="2500" data-tol="0.01" data-u="回"><input inputmode="decimal" aria-label="回数"><span>回</span><button class="btn">答え合わせ</button><em></em></span></p>
+      </div>
+    </div>
+  </div>
+  <div class="pnav"><button class="btn prev">← 前へ</button><button class="btn pri next">次へ：壁が受ける力 →</button></div>
+</section>
+
+<!-- ============ 4 壁が受ける力 ============ -->
+<section class="tab" id="force" data-t="壁が受ける力">
+  <div class="lead">
+    <h2>とげのような力をならすと、平均の力 <var>f</var> になる</h2>
+    <p>壁が受ける力は、衝突の一瞬だけ大きくなる「とげ」の連続。グラフの面積が力積を表す。同じ面積のまま平らにならした高さが、1個の分子が壁におよぼす平均の力 {f} である。</p>
+  </div>
+  <div class="grid">
+    <div class="sim card">
+      <canvas id="cvF" style="aspect-ratio:16/11"></canvas>
+      <div class="stats">
+        <div>衝突回数<b id="fN">0 回</b></div>
+        <div>力積の合計（面積）<b id="fI">0</b></div>
+        <div>{f} × {t}<b id="fF">？</b></div>
+      </div>
+      <div class="ctl">
+        <button class="btn pri" id="fSmooth">ならす</button>
+        <label><span>{vx}</span> <output id="fVo"></output><input type="range" id="fV" min="0.5" max="2" step="0.1" value="1"></label>
+        <label><span><var>L</var></span> <output id="fLo"></output><input type="range" id="fL" min="0.3" max="1" step="0.05" value="0.5"></label>
+        <button class="btn pp" data-k="F">一時停止</button>
+      </div>
+      <p class="note">数値は {m} = 1 とした値。{f} × {t} は問2に正解すると表示される。</p>
+    </div>
+    <div class="qs">
+      <div class="step">
+        <h3>問1　時間 <var>t</var> の間の力積の合計</h3>
+        <div class="eq">2{m}{vx} × [[{vx}{t}//2{L}]] ＝ <b class="bl" id="f-I" data-a="0" data-o="[[{m}{vx^}{t}//{L}]]|[[2{m}{vx^}{t}//{L}]]|[[{m}{vx}{t}//{L}]]|[[{m}{vx^}//{L}{t}]]"></b></div>
+        <p>（1回の力積）×（回数）</p>
+      </div>
+      <div class="step">
+        <h3>問2　平均の力 <var>f</var></h3>
+        <p>「ならす」を押して、とげが同じ面積の長方形に変わる様子を見よう。{f} × {t} ＝ 力積の合計 だから</p>
+        <div class="eq">{f} ＝ <b class="bl" id="f-f" data-a="2" data-o="[[{m}{vx^}{t}//{L}]]|[[2{m}{vx^}//{L}]]|[[{m}{vx^}//{L}]]|[[{m}{vx}//2{L}]]"></b></div>
+      </div>
+      <div class="step">
+        <h3>問3　速さとの関係</h3>
+        <p>{vx} を 2 倍にすると、{f} は <b class="bl" data-a="1" data-o="2 倍|4 倍|変わらない|1/2 倍"></b> になる。</p>
+        <p>1回あたりの力積も、衝突回数も、どちらも <b class="bl" data-a="0" data-o="2 倍|4 倍|1/2 倍"></b> になるからである。シミュレーションの {vx} を変えて確かめよう。</p>
+      </div>
+    </div>
+  </div>
+  <div class="pnav"><button class="btn prev">← 前へ</button><button class="btn pri next">次へ：N個と3方向 →</button></div>
+</section>
+
+<!-- ============ 5 N個と3方向 ============ -->
+<section class="tab" id="many" data-t="N個と3方向">
+  <div class="lead">
+    <h2>N 個の分子の力を足し、3方向に等しく分ける</h2>
+    <p>実際の容器には {N} 個の分子があり、速さも向きもばらばら。力を足し合わせると {vx^} の平均が現れる。さらに、運動に方向のかたよりがないことを使って {av^} で表そう。</p>
+  </div>
+  <div class="grid">
+    <div class="sim card">
+      <canvas id="cvM" style="aspect-ratio:1/0.82"></canvas>
+      <div class="bars">
+        <div><span>{avx^} / {av^}</span><span class="tr third"><u id="bx"></u></span><em id="ex"></em></div>
+        <div><span>{avy^} / {av^}</span><span class="tr third"><u id="by"></u></span><em id="ey"></em></div>
+        <div><span>{avz^} / {av^}</span><span class="tr third"><u id="bz"></u></span><em id="ez"></em></div>
+      </div>
+      <p class="note">赤い点線は 1/3 の位置（棒の右端は 2/3）。オレンジの面が壁 S。</p>
+      <div class="ctl">
+        <button class="btn pri" id="mX">x 方向だけに動かす</button>
+        <button class="btn" id="mR">ばらばらに戻す</button>
+        <label class="ck"><input type="checkbox" id="mCol" checked>分子どうしの衝突</label>
+        <button class="btn pp" data-k="M">一時停止</button>
+      </div>
+    </div>
+    <div class="qs">
+      <div class="step">
+        <h3>問1　N 個分の力を足す</h3>
+        <p>分子 1, 2, …, {N} の速度の x 成分を {vx1}, {vx2}, …, {vxN} とすると、壁 S が受ける力の合計は</p>
+        <div class="eq">{F} ＝ [[{m}//{L}]]（{vx1^} ＋ {vx2^} ＋ … ＋ {vxN^}）</div>
+        <p>{vx^} の平均 {avx^} ＝ [[{vx1^} ＋ {vx2^} ＋ … ＋ {vxN^}//{N}]] を使うと</p>
+        <div class="eq">{F} ＝ <b class="bl" data-a="1" data-o="[[{m}{avx^}//{L}]]|[[{N}{m}{avx^}//{L}]]|[[{N}{m}{avx^}//{L}<sup>2</sup>]]|[[{m}{avx^}//{N}{L}]]"></b></div>
+      </div>
+      <div class="step">
+        <h3>問2　3方向に等しく分ける</h3>
+        <p>三平方の定理より {v^} ＝ {vx^} ＋ {vy^} ＋ {vz^}。平均をとると {av^} ＝ {avx^} ＋ {avy^} ＋ {avz^}</p>
+        <p>「x 方向だけに動かす」を押して観察しよう。分子どうしが衝突をくり返すと、3本の棒は <b class="bl" data-a="2" data-o="ばらばらのまま|x だけ大きいまま|同じ長さにそろう"></b>。</p>
+        <p>気体分子の運動には方向のかたよりがないので {avx^} ＝ {avy^} ＝ {avz^}。よって</p>
+        <div class="eq">{avx^} ＝ <b class="bl" id="m-3" data-a="3" data-o="[[{av^}//2]]|{av^}|3{av^}|[[{av^}//3]]"></b></div>
+      </div>
+      <div class="step">
+        <h3>問3　力を {av^} で表す</h3>
+        <div class="eq">{F} ＝ <b class="bl" data-a="0" data-o="[[{N}{m}{av^}//3{L}]]|[[{N}{m}{av^}//{L}]]|[[3{N}{m}{av^}//{L}]]|[[{N}{m}{av^}//3{L}<sup>2</sup>]]"></b></div>
+      </div>
+    </div>
+  </div>
+  <div class="pnav"><button class="btn prev">← 前へ</button><button class="btn pri next">次へ：圧力の式 →</button></div>
+</section>
+
+<!-- ============ 6 圧力の式 ============ -->
+<section class="tab" id="pressure" data-t="圧力の式">
+  <div class="lead">
+    <h2>力 ÷ 面積 から {p}{V} ＝ [[1//3]]{N}{m}{av^} が現れる</h2>
+    <p>壁 S が受ける力 {F} を壁の面積で割れば圧力 {p}。容器の体積 {V} を使って整理し、導入の実験結果と比べよう。</p>
+  </div>
+  <div class="grid">
+    <div class="sim card">
+      <svg viewBox="0 0 380 290" role="img" aria-label="1辺Lの立方体容器と壁S" style="width:100%;display:block;background:var(--sim);border-radius:10px">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0532f"/></marker></defs>
+        <g fill="none" stroke="currentColor" style="color:var(--mut)" stroke-width="1.5" stroke-dasharray="5 4">
+          <path d="M60 250L130 190L290 190M130 190L130 30"/>
+        </g>
+        <polygon points="220,90 290,30 290,190 220,250" fill="#f0532f" fill-opacity=".22" stroke="#f0532f" stroke-width="2.5"/>
+        <g fill="none" stroke="currentColor" style="color:var(--ink)" stroke-width="2">
+          <rect x="60" y="90" width="160" height="160"/>
+          <path d="M60 90L130 30L290 30L220 90M290 30L290 190L220 250"/>
+        </g>
+        <g fill="#2a78c8"><circle cx="110" cy="150" r="6"/><circle cx="160" cy="200" r="6"/><circle cx="185" cy="120" r="6"/><circle cx="95" cy="215" r="6"/><circle cx="200" cy="170" r="6"/></g>
+        <g stroke="#2a78c8" stroke-width="2"><path d="M110 150l22 -10M160 200l-18 -14M185 120l24 6M95 215l-10 -20M200 170l16 10"/></g>
+        <path d="M255 140H350" stroke="#f0532f" stroke-width="4" marker-end="url(#ah)"/>
+        <text x="333" y="128" font-size="22" font-style="italic" font-weight="700">F</text>
+        <text x="236" y="175" font-size="16" font-weight="700">S</text>
+        <text x="132" y="274" font-size="18" font-style="italic">L</text>
+        <text x="38" y="176" font-size="18" font-style="italic">L</text>
+        <text x="262" y="238" font-size="18" font-style="italic">L</text>
+        <text x="72" y="116" font-size="15">体積 V</text>
+      </svg>
+      <div class="legend">
+        <div><b><var>p</var></b>圧力 [Pa]</div>
+        <div><b><var>V</var></b>体積 [m³]</div>
+        <div><b><var>N</var></b>分子の数</div>
+        <div><b><var>m</var></b>分子1個の質量 [kg]</div>
+        <div><b>{av^}</b>速さの2乗の平均</div>
+      </div>
+    </div>
+    <div class="qs">
+      <div class="step">
+        <h3>問1　力を面積で割る</h3>
+        <p>壁 S の面積は <b class="bl" data-a="1" data-o="{L}|{L}<sup>2</sup>|{L}<sup>3</sup>|2{L}"></b></p>
+        <div class="eq">{p} ＝ [[{F}//{L}<sup>2</sup>]] ＝ <b class="bl" data-a="1" data-o="[[{N}{m}{av^}//3{L}<sup>2</sup>]]|[[{N}{m}{av^}//3{L}<sup>3</sup>]]|[[{N}{m}{av^}//{L}<sup>3</sup>]]|[[{N}{m}{av^}{L}//3]]"></b></div>
+      </div>
+      <div class="step">
+        <h3>問2　体積 <var>V</var> を使う</h3>
+        <p>{L}<sup>3</sup> は容器の <b class="bl" data-a="0" data-o="体積 {V}|面積 {S}|質量 {M}"></b> だから {p} ＝ [[{N}{m}{av^}//3{V}]]。両辺に {V} をかけて</p>
+        <div class="eq">{p}{V} ＝ <b class="bl" id="pr-pv" data-a="2" data-o="[[1//2]]{N}{m}{av^}|{N}{m}{av^}|[[1//3]]{N}{m}{av^}|3{N}{m}{av^}"></b></div>
+      </div>
+      <div class="step">
+        <h3>問3　導入の実験と比べる</h3>
+        <p>{p} ＝ [[{N}{m}{av^}//3{V}]] より、{p} は {N} に <b class="bl" data-a="0" data-o="比例|反比例|無関係"></b>、{V} に <b class="bl" data-a="1" data-o="比例|反比例|無関係"></b> する。{av^} が大きい（分子が速い）ほど {p} は大きい。</p>
+        <p>→ 導入のシミュレーションの結果と一致している。</p>
+      </div>
+      <div class="step">
+        <h3>問4　運動エネルギーで書きかえる</h3>
+        <p>分子1個の平均の運動エネルギー [[1//2]]{m}{av^} を使うと</p>
+        <div class="eq">{p}{V} ＝ <b class="bl" data-a="0" data-o="[[2//3]]|[[1//3]]|[[3//2]]|2"></b> × {N} × [[1//2]]{m}{av^}</div>
+      </div>
+    </div>
+  </div>
+  <div class="pnav"><button class="btn prev">← 前へ</button><button class="btn pri next">次へ：温度と速さ →</button></div>
+</section>
+
+<!-- ============ 7 温度と速さ ============ -->
+<section class="tab" id="speed" data-t="温度と速さ">
+  <div class="lead">
+    <h2>状態方程式とくらべると、速さが温度で決まる</h2>
+    <p>分子の運動から得た {p}{V} ＝ [[1//3]]{N}{m}{av^} と、実験から得た理想気体の状態方程式 {p}{V} ＝ {n}{R}{T} をくらべる。下のシミュレーションは同じ温度の6種類の気体（速さはスローモーション）。</p>
+  </div>
+  <div class="grid">
+    <div class="sim card">
+      <canvas id="cvS" style="aspect-ratio:16/11"></canvas>
+      <div class="ctl">
+        <label><span>温度 <var>T</var></span> <output id="sTo"></output><input type="range" id="sT" min="100" max="1000" step="10" value="300"></label>
+        <button class="btn pp" data-k="S">一時停止</button>
+      </div>
+      <div class="bars" id="race"></div>
+      <p class="note">棒は ((√[[3{R}{T}//{M}]])) で計算した2乗平均速度 [m/s]。</p>
+    </div>
+    <div class="qs">
+      <div class="step">
+        <h3>問1　分子数と物質量</h3>
+        <p>物質量 {n} [mol] の気体の分子数は、アボガドロ定数 {NA} [/mol] を使って</p>
+        <div class="eq">{N} ＝ <b class="bl" data-a="1" data-o="[[{n}//{NA}]]|{n}{NA}|[[{NA}//{n}]]|{n} ＋ {NA}"></b></div>
+      </div>
+      <div class="step">
+        <h3>問2　分子の運動エネルギーと温度</h3>
+        <div class="eq">[[1//3]]{n}{NA}{m}{av^} ＝ {n}{R}{T}　より　[[1//2]]{m}{av^} ＝ <b class="bl" data-a="2" data-o="[[{R}{T}//2{NA}]]|[[3{n}{R}{T}//2]]|[[3{R}{T}//2{NA}]]|[[2{R}{T}//3{NA}]]"></b></div>
+        <p>ボルツマン定数 {k} ＝ [[{R}//{NA}]] を使うと</p>
+        <div class="eq">[[1//2]]{m}{av^} ＝ <b class="bl" data-a="1" data-o="[[1//2]]{k}{T}|[[3//2]]{k}{T}|3{k}{T}|[[2//3]]{k}{T}"></b></div>
+        <p>分子1個の平均の運動エネルギーは、絶対温度 {T} に <b class="bl" data-a="0" data-o="比例する|反比例する|関係しない"></b>。気体の種類によらない。</p>
+      </div>
+      <div class="step">
+        <h3>問3　2乗平均速度</h3>
+        <p>1 mol あたりの質量（モル質量）は {M} [kg/mol] ＝ <b class="bl" data-a="1" data-o="[[{m}//{NA}]]|{NA}{m}|{n}{m}"></b></p>
+        <p>[[1//3]]{NA}{m}{av^} ＝ {R}{T} を変形して</p>
+        <div class="eq">((√{av^})) ＝ <b class="bl" data-a="2" data-o="((√[[{R}{T}//3{M}]]))|[[3{R}{T}//{M}]]|((√[[3{R}{T}//{M}]]))|((√[[3{M}//{R}{T}]]))"></b></div>
+      </div>
+      <div class="step">
+        <h3>問4　数値で確かめる</h3>
+        <p>27 ℃ の窒素 N₂（{M} ＝ 2.8 × 10<sup>−2</sup> kg/mol）の2乗平均速度は？（{R} ＝ 8.31 J/(mol·K)）</p>
+        <p>約 <span class="nq" data-v="517" data-tol="0.03" data-u="m/s"><input inputmode="decimal" aria-label="速さ"><span>m/s</span><button class="btn">答え合わせ</button><em></em></span></p>
+        <p>絶対温度を 4 倍にすると、2乗平均速度は <b class="bl" data-a="2" data-o="4 倍|√2 倍|2 倍|16 倍"></b> になる。</p>
+        <p>同じ温度で比べると、水素 H₂ の2乗平均速度は酸素 O₂ の <b class="bl" data-a="2" data-o="16 倍|1/4 倍|4 倍|2 倍"></b>。シミュレーションで確かめよう。</p>
+      </div>
+    </div>
+  </div>
+  <div class="pnav"><button class="btn prev">← 前へ</button><button class="btn pri next">次へ：まとめ →</button></div>
+</section>
+
+<!-- ============ 8 まとめ ============ -->
+<section class="tab" id="summary" data-t="まとめ">
+  <div class="lead">
+    <h2>導出の流れをふりかえる</h2>
+    <p>ミクロな分子1個の運動から、マクロな圧力と温度にたどり着いた。各段階で使った物理法則を確認しよう。</p>
+  </div>
+  <ol class="flow">
+    <li><b>1回の衝突</b><div><div class="eq">壁が受ける力積 ＝ 2{m}{vx}</div><small>運動量と力積の関係・作用反作用</small></div></li>
+    <li><b>衝突の回数</b><div><div class="eq">時間 {t} で [[{vx}{t}//2{L}]] 回</div><small>1往復 2{L} を速さ {vx} で進む</small></div></li>
+    <li><b>平均の力</b><div><div class="eq">{f} ＝ [[{m}{vx^}//{L}]]</div><small>{f}{t} ＝ 力積の合計（グラフの面積）</small></div></li>
+    <li><b>N 個・3方向</b><div><div class="eq">{F} ＝ [[{N}{m}{avx^}//{L}]] ＝ [[{N}{m}{av^}//3{L}]]</div><small>方向のかたよりがない：{avx^} ＝ [[{av^}//3]]</small></div></li>
+    <li><b>圧力</b><div><div class="eq">{p}{V} ＝ [[1//3]]{N}{m}{av^}</div><small>{p} ＝ {F}/{L}<sup>2</sup>、{V} ＝ {L}<sup>3</sup></small></div></li>
+    <li><b>温度</b><div><div class="eq">[[1//2]]{m}{av^} ＝ [[3//2]]{k}{T}</div><small>{p}{V} ＝ {n}{R}{T}、{N} ＝ {n}{NA}</small></div></li>
+    <li class="last"><b>2乗平均速度</b><div><div class="eq">((√{av^})) ＝ ((√[[3{R}{T}//{M}]]))</div><small>{M} ＝ {NA}{m}（モル質量）</small></div></li>
+  </ol>
+  <h3 style="margin-top:28px">単元ごとの正解数</h3>
+  <div class="prog" id="prog"></div>
+  <div class="pnav"><button class="btn prev">← 前へ</button><span></span></div>
+</section>
+
+</main>
+<div id="pop" hidden role="listbox"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- 数式の簡易記法 ---------- */
+const fmt=s=>s
+  .replace(/\{(a?)v([xyz]?)([0-9iN]?)(\^?)\}/g,(_,a,ax,ix,sq)=>{let r='<var>v</var>';const sb=ax+ix;
+    if(sb&&sq)r+=`<span class=ss><sup>2</sup><sub>${sb}</sub></span>`;else if(sb)r+=`<sub>${sb}</sub>`;else if(sq)r+='<sup>2</sup>';
+    return a?`<span class=ov>${r}</span>`:r})
+  .replace(/\{NA\}/g,'<var>N</var><sub>A</sub>')
+  .replace(/\{([A-Za-z])\}/g,'<var>$1</var>')
+  .replace(/\[\[(.+?)\/\/(.+?)\]\]/g,'<span class=fr><i>$1</i><i>$2</i></span>')
+  .replace(/\(\(√(.+?)\)\)/g,'<span class=rt>√<span>$1</span></span>');
+const main=$('#main');main.innerHTML=fmt(main.innerHTML);
+
+/* ---------- タブ ---------- */
+const secs=$$('section.tab'),nav=$('#tabs');
+nav.innerHTML=secs.map((s,i)=>`<a href="#${s.id}" data-id="${s.id}"><small>${i+1}　<i class="cnt"></i></small><span>${s.dataset.t}</span></a>`).join('');
+let cur='intro';
+function show(){const id=location.hash.slice(1);cur=secs.some(s=>s.id===id)?id:'intro';
+  secs.forEach(s=>s.classList.toggle('on',s.id===cur));
+  $$('a',nav).forEach(a=>{const on=a.dataset.id===cur;a.toggleAttribute('aria-current',on);if(on){a.setAttribute('aria-current','page');nav.scrollTo({left:a.offsetLeft-40})}});
+  closePop()}
+addEventListener('hashchange',()=>{show();scrollTo({top:0})});
+secs.forEach((s,i)=>{const n=$('.next',s),p=$('.prev',s);
+  if(n)n.onclick=()=>location.hash=secs[i+1].id;if(p)p.onclick=()=>location.hash=secs[i-1].id});
+
+/* ---------- 穴埋め ---------- */
+let teach=false;
+const pop=$('#pop');let popFor=null;
+const opts=b=>b.dataset.o.split('|');
+const solved=id=>teach||!!document.getElementById(id)?.classList.contains('ok');
+$$('.bl').forEach(b=>{b.tabIndex=0;b.setAttribute('role','button');b.setAttribute('aria-label','空欄');b.textContent='？';
+  b.onclick=e=>{e.stopPropagation();openPop(b)};
+  b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPop(b)}}});
+function openPop(b){if(b.classList.contains('ok'))return;popFor=b;
+  pop.innerHTML=opts(b).map((o,i)=>`<button data-i="${i}" role="option">${o}</button>`).join('');
+  pop.hidden=false;const r=b.getBoundingClientRect(),pw=pop.offsetWidth;
+  pop.style.left=Math.max(8,Math.min(r.left+scrollX,scrollX+innerWidth-pw-8))+'px';
+  pop.style.top=(r.bottom+scrollY+6)+'px';pop.querySelector('button').focus()}
+function closePop(){pop.hidden=true;popFor=null}
+pop.onclick=e=>{e.stopPropagation();const btn=e.target.closest('button');if(!btn||!popFor)return;const b=popFor,i=+btn.dataset.i;
+  if(i===+b.dataset.a){b.innerHTML=opts(b)[i];b.classList.remove('rev');b.classList.add('ok');b.removeAttribute('tabindex');closePop();update();b.closest('.step')?.nextElementSibling?.classList.contains('step')}
+  else{btn.classList.add('ng');btn.disabled=true;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}};
+document.addEventListener('click',closePop);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const b=popFor;closePop();b?.focus()}});
+
+const num=s=>parseFloat(s.replace(/[０-９．－]/g,c=>c==='．'?'.':c==='－'?'-':String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[,\s，]/g,''));
+$$('.nq').forEach(q=>{const inp=$('input',q),em=$('em',q),v=+q.dataset.v,tol=+q.dataset.tol;
+  const chk=()=>{const x=num(inp.value);if(isNaN(x)){em.className='ng';em.textContent='数値を入力しよう';return}
+    if(Math.abs(x-v)<=v*tol){q.classList.add('ok');inp.readOnly=true;em.className='ok';em.textContent='正解！';update()}
+    else{em.className='ng';em.textContent=x>v?'大きすぎる。式を見直そう':'小さすぎる。式を見直そう'}};
+  $('button',q).onclick=chk;inp.onkeydown=e=>{if(e.key==='Enter')chk()}});
+
+function update(){let T=0,O=0;const rows=[];
+  secs.forEach(sec=>{let open=true,t=0,o=0;
+    $$('.step',sec).forEach(st=>{const qs=$$('.bl,.nq',st),ok=qs.filter(q=>q.classList.contains('ok')).length;
+      st.classList.toggle('lock',!open&&!teach);st.classList.toggle('done',qs.length>0&&ok===qs.length);
+      t+=qs.length;o+=ok;if(ok<qs.length)open=false});
+    const a=nav.querySelector(`[data-id="${sec.id}"]`);a.querySelector('.cnt').textContent=t?`${o}/${t}`:'';
+    a.classList.toggle('done',t>0&&o===t);T+=t;O+=o;if(t)rows.push([sec.dataset.t,o,t])});
+  $('#score').textContent=`${O} / ${T} 正解`;
+  $('#prog').innerHTML=rows.map(([n,o,t])=>`<div><span style="background:none;height:auto">${n}</span><span><u style="width:${o/t*100}%"></u></span><em>${o}/${t}</em></div>`).join('')}
+
+$('#teach').onclick=e=>{teach=!teach;e.currentTarget.setAttribute('aria-pressed',teach);e.currentTarget.textContent=teach?'解答を隠す':'解答を表示';
+  $$('.bl:not(.ok)').forEach(b=>{if(teach){b.innerHTML=opts(b)[+b.dataset.a];b.classList.add('rev')}else{b.textContent='？';b.classList.remove('rev')}});
+  $$('.nq:not(.ok)').forEach(q=>{const em=$('em',q);em.className=teach?'rv':'';em.textContent=teach?`答え：${q.dataset.v} ${q.dataset.u}`:''});
+  update()};
+$('#reset').onclick=()=>{$$('.bl').forEach(b=>{b.classList.remove('ok','rev');b.tabIndex=0;b.textContent=teach?'':'？';if(teach){b.innerHTML=opts(b)[+b.dataset.a];b.classList.add('rev')}});
+  $$('.nq').forEach(q=>{q.classList.remove('ok');const i=$('input',q);i.value='';i.readOnly=false;const em=$('em',q);em.className=teach?'rv':'';em.textContent=teach?`答え：${q.dataset.v} ${q.dataset.u}`:''});update()};
+
+/* ---------- 描画の共通部品 ---------- */
+const probe=document.createElement('i');probe.style.display='none';document.body.append(probe);
+let col={},colT=-1e9;
+function cols(){const n=performance.now();if(n-colT<400)return col;colT=n;
+  for(const k of ['ink','mut','line','acc','sup','main','sim','card','ok']){probe.style.color=`var(--${k})`;col[k]=getComputedStyle(probe).color}return col}
+function mk(id){const cv=document.getElementById(id),c=cv.getContext('2d'),o={c,W:0,H:0};
+  const fit=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width)return;o.W=r.width;o.H=r.height;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);c.setTransform(d,0,0,d,0,0)};
+  const ro=new ResizeObserver(fit);ro.observe(cv);fit();return o}
+const gauss=()=>{let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random())};
+const hue=r=>`hsl(${215-205*Math.max(0,Math.min(1,r))} 85% 52%)`;
+const F=(w,s)=>`${w} ${s}px "Zen Kaku Gothic New",system-ui,sans-serif`;
+function arrow(c,x1,y1,x2,y2,color,w=3){const a=Math.atan2(y2-y1,x2-x1),l=Math.hypot(x2-x1,y2-y1);if(l<2)return;const h=Math.min(13,l*.5);
+  c.strokeStyle=c.fillStyle=color;c.lineWidth=w;c.setLineDash([]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-h*.7*Math.cos(a),y2-h*.7*Math.sin(a));c.stroke();
+  c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-h*Math.cos(a-.42),y2-h*Math.sin(a-.42));c.lineTo(x2-h*Math.cos(a+.42),y2-h*Math.sin(a+.42));c.closePath();c.fill()}
+function text(c,s,x,y,color,size=14,al='left',w=700){c.fillStyle=color;c.font=F(w,size);c.textAlign=al;c.textBaseline='middle';c.fillText(s,x,y)}
+function range(id,fn,show){const el=document.getElementById(id),out=document.getElementById(id+'o');
+  const go=()=>{const v=+el.value;fn(v);if(out)out.textContent=show(v)};el.oninput=go;go()}
+const sims={},byKey={};
+const reg=(tab,k,s)=>{s.run=!rm;(sims[tab]??=[]).push(s);byKey[k]=s};
+
+/* ---------- 1 圧力のシミュレーション ---------- */
+{const o=mk('cvP'),S={N:60,T:300,L:1,ps:[],imp:0,p:0,hits:[],ready:false};
+const sg=T=>.42*Math.sqrt(T/300),ref=60*sg(300)**2;
+const add=n=>{const s=sg(S.T);for(let i=0;i<n;i++)S.ps.push({x:Math.random()*S.L,y:Math.random(),vx:gauss()*s,vy:gauss()*s})};
+add(S.N);
+range('pN',v=>{S.N=v;if(S.ps.length<v)add(v-S.ps.length);else S.ps.length=v},v=>v+' 個');
+range('pT',v=>{const k=Math.sqrt(v/S.T);S.ps.forEach(p=>{p.vx*=k;p.vy*=k});S.T=v},v=>v+' K');
+range('pL',v=>{S.L=v;S.ps.forEach(p=>{if(p.x>v)p.x=Math.random()*v})},v=>v.toFixed(2)+' 倍');
+S.p=ref;
+S.step=dt=>{for(const p of S.ps){p.x+=p.vx*dt;p.y+=p.vy*dt;
+    if(p.x<0){p.x=-p.x;p.vx=-p.vx}
+    if(p.x>S.L){p.x=2*S.L-p.x;p.vx=-p.vx;S.imp+=2*Math.abs(p.vx);if(S.hits.length<40)S.hits.push({y:p.y,a:0})}
+    if(p.y<0){p.y=-p.y;p.vy=-p.vy}if(p.y>1){p.y=2-p.y;p.vy=-p.vy}}
+  S.p+=(S.imp/dt-S.p)*Math.min(1,dt/1.6);S.imp=0;
+  S.hits.forEach(h=>h.a+=dt);S.hits=S.hits.filter(h=>h.a<.3);
+  const r=S.p/ref;$('#pOut').textContent=r.toFixed(2);$('#pBar').style.width=Math.min(100,r/5*100)+'%'};
+S.draw=C=>{const{c,W,H}=o;if(!W)return;c.clearRect(0,0,W,H);
+  const pad=16,k=Math.min(H-2*pad,(W-2*pad-14)/1.5),x0=pad,y0=(H-k)/2,xw=x0+S.L*k;
+  c.fillStyle=C.line;c.globalAlpha=.35;c.fillRect(xw,y0,x0+1.5*k-xw+14,k);c.globalAlpha=1;
+  c.strokeStyle=C.ink;c.lineWidth=2.5;c.beginPath();c.moveTo(xw,y0);c.lineTo(x0,y0);c.lineTo(x0,y0+k);c.lineTo(xw,y0+k);c.stroke();
+  c.fillStyle=C.main;c.fillRect(xw,y0-6,12,k+12);
+  for(const h of S.hits){c.globalAlpha=1-h.a/.3;arrow(c,xw+14,y0+h.y*k,xw+34,y0+h.y*k,C.acc,2.5)}c.globalAlpha=1;
+  const vm=sg(600)*2.2;
+  for(const p of S.ps){c.fillStyle=hue(Math.hypot(p.vx,p.vy)/vm);c.beginPath();c.arc(x0+p.x*k,y0+p.y*k,4.2,0,7);c.fill()}
+  text(c,'ピストン',xw+18,y0+12,C.mut,12,'left',500)};
+reg('intro','P',S)}
+
+/* ---------- 2 1回の衝突 ---------- */
+{const o=mk('cvH'),S={t:0},p0={x:.1,y:.4},v={x:.26,y:-.1},wx=.74,r=.028,th=(wx-r-p0.x)/v.x,hp={x:wx-r,y:p0.y+v.y*th};
+let comp=true;$('#hComp').onchange=e=>comp=e.target.checked;$('#hAgain').onclick=()=>S.t=0;
+S.step=dt=>{S.t+=dt*(Math.abs(S.t-th)<.3?.25:1);if(S.t>th*1.75)S.t=0};
+S.draw=C=>{const{c,W,H}=o;if(!W)return;c.clearRect(0,0,W,H);const u=W,Hs=H*.6,after=S.t>th;
+  const pos=after?{x:hp.x-v.x*(S.t-th),y:hp.y+v.y*(S.t-th)}:{x:p0.x+v.x*S.t,y:p0.y+v.y*S.t};const vv={x:after?-v.x:v.x,y:v.y};
+  // 壁
+  c.fillStyle=C.main;c.fillRect(wx*u,0,W-wx*u,Hs);c.strokeStyle='#ffffff55';c.lineWidth=1;
+  for(let y=-W;y<Hs;y+=14){c.beginPath();c.moveTo(wx*u,y+W*.3);c.lineTo(W,y);c.stroke()}
+  text(c,'壁 S',wx*u+12,18,'#fff',15);
+  // 軌跡
+  c.strokeStyle=C.mut;c.setLineDash([5,5]);c.lineWidth=1.5;c.beginPath();c.moveTo(p0.x*u,p0.y*u);
+  if(after){c.lineTo(hp.x*u,hp.y*u)}c.lineTo(pos.x*u,pos.y*u);c.stroke();c.setLineDash([]);
+  // 壁が受ける力積
+  if(after){arrow(c,wx*u+4,hp.y*u,wx*u+70,hp.y*u,C.acc,5);text(c,solved('h-w')?'+2mvₓ':'？',wx*u+12,hp.y*u+20,'#fff',15)}
+  // 分子
+  const A=.55*u,x=pos.x*u,y=pos.y*u;
+  if(comp){arrow(c,x,y,x+vv.x*A,y,C.acc,3);arrow(c,x,y,x,y+vv.y*A,C.sup,3);
+    c.strokeStyle=C.mut;c.setLineDash([3,4]);c.lineWidth=1;c.beginPath();c.moveTo(x+vv.x*A,y);c.lineTo(x+vv.x*A,y+vv.y*A);c.lineTo(x,y+vv.y*A);c.stroke();c.setLineDash([]);
+    text(c,after?(solved('h-v')?'−vₓ':'？'):'vₓ',x+vv.x*A*.5,y+18,C.acc,15,'center');text(c,'vy',x-10,y+vv.y*A*.6,C.sup,14,'right')}
+  arrow(c,x,y,x+vv.x*A,y+vv.y*A,C.ink,2.5);
+  c.fillStyle=C.acc;c.beginPath();c.arc(x,y,r*u,0,7);c.fill();text(c,'m',x,y,'#fff',14,'center');
+  // 運動量の数直線
+  const y1=Hs+10,cx=W*.5,a=W*.16,rows=[['衝突前',a,'+mvₓ',true],['衝突後',-a,solved('h-p2')?'−mvₓ':'？',after],['変化',-2*a,solved('h-dp')?'−2mvₓ':'？',after]];
+  c.strokeStyle=C.line;c.lineWidth=1;c.beginPath();c.moveTo(cx,y1);c.lineTo(cx,H-6);c.stroke();
+  text(c,'運動量の x 成分',12,y1+10,C.mut,12,'left',500);text(c,'0',cx,H-8,C.mut,11,'center',500);
+  rows.forEach(([lb,dx,val,on],i)=>{const yy=y1+28+i*((H-y1-30)/3);text(c,lb,12,yy,C.ink,14);if(!on){text(c,'…',cx-a*2,yy,C.mut,14,'center');return}
+    const x1=i===2?cx+a:cx;arrow(c,x1,yy,x1+dx,yy,i===2?C.acc:C.sup,4);text(c,val,Math.max(x1,x1+dx)+10,yy,C.ink,15)})};
+reg('hit','H',S)}
+
+/* ---------- 3 衝突の回数 ---------- */
+{const o=mk('cvC'),h=.3,S={L:.5,vx:1,vy:.33,x:0,y:.06,dx:1,dy:1,t:0,n:0,fl:0,tr:[]};
+const rs=()=>{S.x=0;S.y=.06;S.dx=1;S.dy=1;S.t=0;S.n=0;S.tr=[]};
+range('cL',v=>{S.L=v;rs()},v=>v.toFixed(2)+' m');range('cV',v=>{S.vx=v;rs()},v=>v.toFixed(1)+' m/s');$('#cReset').onclick=rs;
+S.step=dt=>{S.t+=dt;S.x+=S.dx*S.vx*dt;S.y+=S.dy*S.vy*dt;
+  if(S.x>S.L){S.x=2*S.L-S.x;S.dx=-1;S.n++;S.fl=.25}if(S.x<0){S.x=-S.x;S.dx=1}
+  if(S.y>h){S.y=2*h-S.y;S.dy=-1}if(S.y<0){S.y=-S.y;S.dy=1}S.fl=Math.max(0,S.fl-dt);
+  S.tr.push([S.x,S.y]);if(S.tr.length>90)S.tr.shift()};
+S.draw=C=>{const{c,W,H}=o;if(!W)return;c.clearRect(0,0,W,H);const pad=26,k=(W-2*pad)/1,x0=pad,y0=26,bw=S.L*k,bh=h*k;
+  c.strokeStyle=C.ink;c.lineWidth=2.5;c.strokeRect(x0,y0,bw,bh);
+  c.fillStyle=S.fl>0?C.acc:C.main;c.fillRect(x0+bw-3,y0-4,8,bh+8);
+  c.strokeStyle=C.sup;c.globalAlpha=.35;c.lineWidth=2;c.beginPath();S.tr.forEach(([x,y],i)=>c[i?'lineTo':'moveTo'](x0+x*k,y0+y*k));c.stroke();c.globalAlpha=1;
+  c.fillStyle=C.acc;c.beginPath();c.arc(x0+S.x*k,y0+S.y*k,8,0,7);c.fill();
+  // x 方向の影
+  const ay=y0+bh+46;c.strokeStyle=C.mut;c.lineWidth=1.5;c.setLineDash([4,4]);c.beginPath();c.moveTo(x0+S.x*k,y0+S.y*k+9);c.lineTo(x0+S.x*k,ay-9);c.stroke();c.setLineDash([]);
+  c.strokeStyle=C.ink;c.lineWidth=2;c.beginPath();c.moveTo(x0,ay);c.lineTo(x0+bw,ay);c.stroke();
+  [[x0,'0'],[x0+bw,'L']].forEach(([x,l])=>{c.beginPath();c.moveTo(x,ay-6);c.lineTo(x,ay+6);c.stroke();text(c,l,x,ay+18,C.ink,15,'center')});
+  c.fillStyle=C.acc;c.beginPath();c.arc(x0+S.x*k,ay,7,0,7);c.fill();
+  arrow(c,x0+S.x*k,ay-16,x0+S.x*k+S.dx*36,ay-16,C.acc,2.5);text(c,'vₓ',x0+S.x*k+S.dx*44,ay-16,C.acc,13,'center');
+  text(c,'x 方向の影',x0,ay+40,C.mut,12,'left',500);
+  if(solved('c-d')){const yy=ay+40;arrow(c,x0+bw*.45,yy,x0+bw,yy,C.sup,2);arrow(c,x0+bw,yy+8,x0+bw*.45,yy+8,C.sup,2);text(c,'1往復 2L',x0+bw+8,yy+4,C.sup,13)}
+  $('#cT').textContent=S.t.toFixed(1)+' s';$('#cN').textContent=S.n+' 回';
+  const ok=solved('c-n');$('#cFl').textContent=ok?'式 vₓt / 2L':'予想：？';$('#cP').textContent=ok?(S.vx*S.t/(2*S.L)).toFixed(1)+' 回':'—'};
+reg('count','C',S)}
+
+/* ---------- 4 力のならし ---------- */
+{const o=mk('cvF'),S={vx:1,L:.5,x:0,dx:1,t:0,hits:[],k:0,kt:0,fl:0};
+const rs=()=>{S.x=0;S.dx=1;S.t=0;S.hits=[]};
+range('fV',v=>{S.vx=v;rs()},v=>v.toFixed(1)+' m/s');range('fL',v=>{S.L=v;rs()},v=>v.toFixed(2)+' m');
+$('#fSmooth').onclick=e=>{S.kt=S.kt?0:1;e.currentTarget.textContent=S.kt?'とげに戻す':'ならす'};
+S.step=dt=>{S.t+=dt;S.x+=S.dx*S.vx*dt;if(S.x>S.L){S.x=2*S.L-S.x;S.dx=-1;S.hits.push(S.t-(S.x-S.L)/S.vx*0);S.fl=.2}if(S.x<0){S.x=-S.x;S.dx=1}S.fl=Math.max(0,S.fl-dt)};
+S.draw=C=>{const{c,W,H}=o;if(!W)return;
+  const d=1/60;S.k+=(S.kt-S.k)*Math.min(1,d*3.5*(S.run?1:1));c.clearRect(0,0,W,H);
+  const pad=16,h1=H*.2,k=(W-2*pad-40)/1,x0=pad+40;
+  c.strokeStyle=C.ink;c.lineWidth=2;c.strokeRect(x0,10,S.L*k,h1-18);c.fillStyle=S.fl>0?C.acc:C.main;c.fillRect(x0+S.L*k-3,6,8,h1-10);
+  c.fillStyle=C.acc;c.beginPath();c.arc(x0+S.x*k,10+(h1-18)/2,7,0,7);c.fill();
+  // グラフ
+  const gx0=x0,gx1=W-pad,gy0=h1+18,gy1=H-28,tw=6,t1=Math.max(tw,S.t),t0=t1-tw,P=2*S.L/S.vx,tau=P*.14;
+  const ymax=2*S.vx/tau*1.12,X=t=>gx0+(t-t0)/tw*(gx1-gx0),Y=f=>gy1-f/ymax*(gy1-gy0);
+  c.strokeStyle=C.ink;c.lineWidth=1.5;c.beginPath();c.moveTo(gx0,gy0-6);c.lineTo(gx0,gy1);c.lineTo(gx1,gy1);c.stroke();
+  text(c,'力',gx0-8,gy0,C.ink,14,'right');text(c,'時間 →',gx1,gy1+16,C.mut,12,'right',500);
+  for(let s=Math.ceil(t0);s<=t1;s++){const x=X(s);c.strokeStyle=C.line;c.beginPath();c.moveTo(x,gy1);c.lineTo(x,gy1+5);c.stroke();text(c,s+'s',x,gy1+14,C.mut,11,'center',500)}
+  c.save();c.beginPath();c.rect(gx0,gy0-8,X(S.t)-gx0,gy1-gy0+8);c.clip();
+  const w=tau+(P-tau)*S.k,hh=2*S.vx/w;c.fillStyle=C.acc;c.globalAlpha=.8;
+  for(const th of S.hits){if(th+P<t0)continue;c.fillRect(X(th-w/2),Y(hh),X(th+w/2)-X(th-w/2)+.6,gy1-Y(hh))}
+  c.restore();c.globalAlpha=1;
+  const f=S.vx**2/S.L;c.strokeStyle=C.sup;c.lineWidth=2.5;c.setLineDash([7,5]);c.beginPath();c.moveTo(gx0,Y(f));c.lineTo(gx1,Y(f));c.stroke();c.setLineDash([]);
+  text(c,solved('f-f')?'平均の力 f = mvₓ²/L':'平均の力 f',gx1-4,Y(f)-12,C.sup,13,'right');
+  if(S.hits.length&&S.k<.5)text(c,'1回の面積 = 2mvₓ',X(S.hits[S.hits.length-1])+10,Y(hh)+12,C.ink,12,'left',500);
+  $('#fN').textContent=S.hits.length+' 回';$('#fI').textContent=(S.hits.length*2*S.vx).toFixed(1);$('#fF').textContent=solved('f-f')?(f*S.t).toFixed(1):'？'};
+reg('force','F',S)}
+
+/* ---------- 5 3次元の分子運動 ---------- */
+{const o=mk('cvM'),N=220,S={ps:[],ang:.6,acc:0,col:true};
+const rnd=()=>{S.ps=Array.from({length:N},()=>({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()*2-1,vx:gauss()*.5,vy:gauss()*.5,vz:gauss()*.5}))};rnd();
+$('#mR').onclick=rnd;$('#mCol').onchange=e=>S.col=e.target.checked;
+$('#mX').onclick=()=>S.ps.forEach(p=>{const s=Math.hypot(p.vx,p.vy,p.vz);p.vx=Math.random()<.5?s:-s;p.vy=p.vz=0});
+S.step=dt=>{S.ang+=dt*.18;for(const p of S.ps)for(const a of ['x','y','z']){p[a]+=p['v'+a]*dt;if(p[a]>1){p[a]=2-p[a];p['v'+a]*=-1}if(p[a]<-1){p[a]=-2-p[a];p['v'+a]*=-1}}
+  if(S.col){S.acc+=N*.16*dt;while(S.acc>=1){S.acc--;const i=Math.random()*N|0;let j=Math.random()*N|0;if(i===j)continue;const a=S.ps[i],b=S.ps[j];
+    const cx=(a.vx+b.vx)/2,cy=(a.vy+b.vy)/2,cz=(a.vz+b.vz)/2,g=Math.hypot(a.vx-b.vx,a.vy-b.vy,a.vz-b.vz)/2;
+    let nx=gauss(),ny=gauss(),nz=gauss();const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+    a.vx=cx+g*nx;a.vy=cy+g*ny;a.vz=cz+g*nz;b.vx=cx-g*nx;b.vy=cy-g*ny;b.vz=cz-g*nz}}};
+S.draw=C=>{const{c,W,H}=o;if(!W)return;c.clearRect(0,0,W,H);const ca=Math.cos(S.ang),sa=Math.sin(S.ang),cb=Math.cos(.42),sb=Math.sin(.42),sc=Math.min(W,H)*1.6,cx=W/2,cy=H/2+4;
+  const P=(x,y,z)=>{const X=x*ca-z*sa;let Z=x*sa+z*ca;const Y=y*cb-Z*sb;Z=y*sb+Z*cb;const s=sc/(6+Z);return[cx+X*s,cy-Y*s,Z,s]};
+  const face=[[1,-1,-1],[1,1,-1],[1,1,1],[1,-1,1]].map(v=>P(...v));c.fillStyle=C.acc;c.globalAlpha=.16;c.beginPath();face.forEach((q,i)=>c[i?'lineTo':'moveTo'](q[0],q[1]));c.fill();c.globalAlpha=1;
+  const V=[];for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1])V.push([x,y,z]);
+  c.strokeStyle=C.mut;c.lineWidth=1.5;for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const a=V[i],b=V[j];if(Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2])===2){const p=P(...a),q=P(...b);c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);c.stroke()}}
+  const sorted=S.ps.map(p=>[P(p.x,p.y,p.z),Math.hypot(p.vx,p.vy,p.vz)]).sort((a,b)=>b[0][2]-a[0][2]);
+  for(const[q,s]of sorted){c.fillStyle=hue(s/1.6);c.beginPath();c.arc(q[0],q[1],q[3]*.02,0,7);c.fill()}
+  const O=P(-1.15,-1.15,-1.15);[['x',[-.45,-1.15,-1.15]],['y',[-1.15,-.45,-1.15]],['z',[-1.15,-1.15,-.45]]].forEach(([l,v])=>{const q=P(...v);arrow(c,O[0],O[1],q[0],q[1],C.ink,2);text(c,l,q[0]+(q[0]-O[0])*.25,q[1]+(q[1]-O[1])*.25,C.ink,15,'center')});
+  let sx=0,sy=0,sz=0;for(const p of S.ps){sx+=p.vx**2;sy+=p.vy**2;sz+=p.vz**2}const t=sx+sy+sz||1;
+  [['x',sx],['y',sy],['z',sz]].forEach(([a,v])=>{document.getElementById('b'+a).style.width=Math.min(100,v/t*150)+'%';document.getElementById('e'+a).textContent=(v/t).toFixed(2)})};
+reg('many','M',S)}
+
+/* ---------- 7 気体ごとの速さ ---------- */
+{const o=mk('cvS'),G=[['H₂',2],['He',4],['H₂O',18],['N₂',28],['O₂',32],['CO₂',44]].map(([n,M])=>({n,M,ps:[]})),R=8.31,S={T:300};
+const vr=(M,T)=>Math.sqrt(3*R*T/(M/1000));
+G.forEach(g=>{const s=vr(g.M,300)/Math.SQRT2;for(let i=0;i<7;i++)g.ps.push({x:Math.random(),y:Math.random(),vx:gauss()*s,vy:gauss()*s})});
+$('#race').innerHTML=G.map((g,i)=>`<div><span>${g.n}</span><span class="tr"><u id="rb${i}"></u></span><em id="re${i}"></em></div>`).join('');
+range('sT',v=>{const k=Math.sqrt(v/S.T);G.forEach(g=>g.ps.forEach(p=>{p.vx*=k;p.vy*=k}));S.T=v;
+  G.forEach((g,i)=>{const s=vr(g.M,v);document.getElementById('rb'+i).style.width=s/3700*100+'%';document.getElementById('re'+i).textContent=Math.round(s)})},v=>`${v} K（${v-273} ℃）`);
+let lw=1,lh=1;
+S.step=dt=>{for(const g of G)for(const p of g.ps){p.x+=p.vx/2600*dt;p.y+=p.vy/2600*dt*lw/lh;
+  if(p.x<0){p.x=-p.x;p.vx=-p.vx}if(p.x>1){p.x=2-p.x;p.vx=-p.vx}if(p.y<0){p.y=-p.y;p.vy=-p.vy}if(p.y>1){p.y=2-p.y;p.vy=-p.vy}}};
+S.draw=C=>{const{c,W,H}=o;if(!W)return;c.clearRect(0,0,W,H);const pad=10,lx=pad+52,gap=6,L=(H-2*pad)/G.length;lw=W-lx-pad;lh=L-gap;
+  G.forEach((g,i)=>{const y=pad+i*L;c.fillStyle=C.card;c.fillRect(lx,y,lw,lh);text(c,g.n,lx-8,y+lh/2,C.ink,15,'right');
+    const r=3+Math.sqrt(g.M)*.9;c.fillStyle=hue(1-i/5);for(const p of g.ps){c.beginPath();c.arc(lx+r+p.x*(lw-2*r),y+r+p.y*(lh-2*r),r,0,7);c.fill()}})};
+reg('speed','S',S)}
+
+$$('.pp').forEach(b=>{const s=byKey[b.dataset.k];const lab=()=>b.textContent=s.run?'一時停止':'再生';lab();b.onclick=()=>{s.run=!s.run;lab()}});
+
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;const C=cols();
+  for(const s of sims[cur]||[]){if(s.run)s.step(dt);s.draw(C)}requestAnimationFrame(loop)}
+show();update();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
