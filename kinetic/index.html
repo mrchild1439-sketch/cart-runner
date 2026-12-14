@@ -86,6 +86,12 @@ canvas{display:block;width:100%;border-radius:10px;background:var(--sim)}
 .step.lock{opacity:.28;pointer-events:none;user-select:none}
 .step.lock::after{content:"前の問題に正解すると開きます";position:absolute;right:14px;top:12px;font-size:13px;color:var(--mut)}
 .step.done{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.matsu{background:light-dark(#fff6e0,#2a2312);border:2px solid #f0a52f;box-shadow:4px 4px 0 #f0a52f}
+.matsu h3{display:flex;align-items:center;gap:10px;color:light-dark(#8a4b00,#f5c46b)!important;font-size:16px}
+.mp{background:#f0532f;color:#fff;border-radius:999px;padding:2px 12px;font-size:14px;transform:rotate(-4deg)}
+.matsu ul{margin:6px 0 2px;padding-left:1.3em}.matsu li{margin:6px 0;line-height:2}
+.matsu.lock ul{filter:blur(4px)}
+.matsu.lock::after{content:"この章の問題をすべて解くと表示されます"}
 .eq{text-align:center;font-size:1.12em;margin:10px 0;line-height:2.5;overflow-x:auto}
 .box{background:color-mix(in srgb,var(--main) 10%,var(--card));border-radius:12px;padding:10px 14px;margin:8px 0}
 ul.model{margin:6px 0;padding-left:1.2em}
@@ -192,6 +198,10 @@ svg text{fill:var(--ink);font-family:inherit}
         <div class="eq">((√{av^})) = ((√[[3{R}{T}//{M}]]))</div>
         <p>{v^} の平均 {av^} の平方根 ((√{av^})) を <b class="bl" data-a="1" data-o="最大の速さ|2乗平均速度|平均の加速度"></b> という。</p>
       </div>
+      <div class="step matsu">
+        <h3><span class="mp">マツポ</span>マツダのポイント</h3>
+        <ul><li>気体の圧力の正体は、たくさんの分子が壁に<b>衝突</b>するときの力の合計。</li><li>圧力 {p} ＝ [[力 {F}//面積 {S}]]</li><li>{p} は分子数 {N} に比例、体積 {V} に反比例、分子が速い（温度が高い）ほど大きい。</li><li>ゴールは ((√{av^})) ＝ ((√[[3{R}{T}//{M}]]))。ミクロ（分子1個）からマクロ（圧力・温度）へつなぐ。</li></ul>
+      </div>
     </div>
   </div>
   <div class="pnav"><span></span><button class="btn pri next">次へ：1回の衝突 →</button></div>
@@ -230,6 +240,10 @@ svg text{fill:var(--ink);font-family:inherit}
         <h3>問3　壁が受ける力積</h3>
         <p><b class="bl" data-a="2" data-o="エネルギー保存則|慣性の法則|作用・反作用の法則"></b> より、壁が分子から受ける力積は</p>
         <div class="eq">x 成分：<b class="bl" id="h-w" data-a="1" data-o="−2{m}{vx}|2{m}{vx}|{m}{vx}|0"></b>　（+x 向き）</div>
+      </div>
+      <div class="step matsu">
+        <h3><span class="mp">マツポ</span>マツダのポイント</h3>
+        <ul><li>弾性衝突では x 成分だけが {vx} → −{vx}。y・z 成分は変わらない。</li><li><b>運動量の変化 ＝ 受けた力積</b>：分子の運動量の変化は −2{m}{vx}。</li><li>作用・反作用の法則より、壁が受ける力積は <b>+2{m}{vx}</b>（向きに注意）。</li></ul>
       </div>
     </div>
   </div>
@@ -275,6 +289,10 @@ svg text{fill:var(--ink);font-family:inherit}
         <p>{vx} = 500 m/s、{L} = 0.10 m のとき、1.0 秒間に右の壁に当たる回数は？</p>
         <p><span class="nq" data-v="2500" data-tol="0.01" data-u="回"><input inputmode="decimal" aria-label="回数"><span>回</span><button class="btn">答え合わせ</button><em></em></span></p>
       </div>
+      <div class="step matsu">
+        <h3><span class="mp">マツポ</span>マツダのポイント</h3>
+        <ul><li>x 方向だけに注目すれば、分子は長さ {L} の間の<b>往復運動</b>と同じ。</li><li>1往復の距離 2{L}、時間 [[2{L}//{vx}]]。</li><li>時間 {t} の間の衝突回数は <b>[[{vx}{t}//2{L}]] 回</b>。</li></ul>
+      </div>
     </div>
   </div>
   <div class="pnav"><button class="btn prev">← 前へ</button><button class="btn pri next">次へ：壁が受ける力 →</button></div>
@@ -317,6 +335,10 @@ svg text{fill:var(--ink);font-family:inherit}
         <h3>問3　速さとの関係</h3>
         <p>{vx} を 2 倍にすると、{f} は <b class="bl" data-a="1" data-o="2 倍|4 倍|変わらない|1/2 倍"></b> になる。</p>
         <p>1回あたりの力積も、衝突回数も、どちらも <b class="bl" data-a="0" data-o="2 倍|4 倍|1/2 倍"></b> になるからである。シミュレーションの {vx} を変えて確かめよう。</p>
+      </div>
+      <div class="step matsu">
+        <h3><span class="mp">マツポ</span>マツダのポイント</h3>
+        <ul><li>力積の合計 ＝ 力–時間グラフの<b>面積</b>。</li><li>とげ状の力をならした高さが平均の力：{f}{t} ＝ 力積の合計 より <b>{f} ＝ [[{m}{vx^}//{L}]]</b>。</li><li>{f} が {vx^} に比例するのは、1回の力積も衝突回数も {vx} に比例するから。</li></ul>
       </div>
     </div>
   </div>
@@ -363,6 +385,10 @@ svg text{fill:var(--ink);font-family:inherit}
       <div class="step">
         <h3>問3　力を {av^} で表す</h3>
         <div class="eq">{F} ＝ <b class="bl" data-a="0" data-o="[[{N}{m}{av^}//3{L}]]|[[{N}{m}{av^}//{L}]]|[[3{N}{m}{av^}//{L}]]|[[{N}{m}{av^}//3{L}<sup>2</sup>]]"></b></div>
+      </div>
+      <div class="step matsu">
+        <h3><span class="mp">マツポ</span>マツダのポイント</h3>
+        <ul><li>{N} 個分の和は平均を使って：{vx1^}＋…＋{vxN^} ＝ {N}{avx^}</li><li>分子の運動に方向のかたよりはない → <b>{avx^} ＝ [[{av^}//3]]</b>（3方向に等分）。</li><li>{F} ＝ [[{N}{m}{av^}//3{L}]]</li></ul>
       </div>
     </div>
   </div>
@@ -426,6 +452,10 @@ svg text{fill:var(--ink);font-family:inherit}
         <p>分子1個の平均の運動エネルギー [[1//2]]{m}{av^} を使うと</p>
         <div class="eq">{p}{V} ＝ <b class="bl" data-a="0" data-o="[[2//3]]|[[1//3]]|[[3//2]]|2"></b> × {N} × [[1//2]]{m}{av^}</div>
       </div>
+      <div class="step matsu">
+        <h3><span class="mp">マツポ</span>マツダのポイント</h3>
+        <ul><li>{p} ＝ [[{F}//{L}<sup>2</sup>]]、{V} ＝ {L}<sup>3</sup> より <b>{p}{V} ＝ [[1//3]]{N}{m}{av^}</b>。</li><li>{p}{V} ＝ [[2//3]]{N} × [[1//2]]{m}{av^}：気体の圧力は分子の<b>運動エネルギー</b>で決まる。</li><li>式の結果は導入の実験（{p} ∝ {N}、{p} ∝ [[1//{V}]]）と一致する。</li></ul>
+      </div>
     </div>
   </div>
   <div class="pnav"><button class="btn prev">← 前へ</button><button class="btn pri next">次へ：温度と速さ →</button></div>
@@ -473,6 +503,10 @@ svg text{fill:var(--ink);font-family:inherit}
         <p>絶対温度を 4 倍にすると、2乗平均速度は <b class="bl" data-a="2" data-o="4 倍|√2 倍|2 倍|16 倍"></b> になる。</p>
         <p>同じ温度で比べると、水素 H₂ の2乗平均速度は酸素 O₂ の <b class="bl" data-a="2" data-o="16 倍|1/4 倍|4 倍|2 倍"></b>。シミュレーションで確かめよう。</p>
       </div>
+      <div class="step matsu">
+        <h3><span class="mp">マツポ</span>マツダのポイント</h3>
+        <ul><li>{p}{V} ＝ {n}{R}{T} と {N} ＝ {n}{NA} を比べて <b>[[1//2]]{m}{av^} ＝ [[3//2]]{k}{T}</b>：温度は分子の平均運動エネルギーの目安。</li><li><b>((√{av^})) ＝ ((√[[3{R}{T}//{M}]]))</b>　（{M} ＝ {NA}{m}）</li><li>{M} は <b>kg/mol</b> で代入する（g/mol のまま入れるミスに注意）。</li><li>速さは ((√{T})) に比例し、軽い分子ほど速い。</li></ul>
+      </div>
     </div>
   </div>
   <div class="pnav"><button class="btn prev">← 前へ</button><button class="btn pri next">次へ：まとめ →</button></div>
@@ -493,6 +527,12 @@ svg text{fill:var(--ink);font-family:inherit}
     <li><b>温度</b><div><div class="eq">[[1//2]]{m}{av^} ＝ [[3//2]]{k}{T}</div><small>{p}{V} ＝ {n}{R}{T}、{N} ＝ {n}{NA}</small></div></li>
     <li class="last"><b>2乗平均速度</b><div><div class="eq">((√{av^})) ＝ ((√[[3{R}{T}//{M}]]))</div><small>{M} ＝ {NA}{m}（モル質量）</small></div></li>
   </ol>
+  <div style="max-width:860px;margin-top:28px">
+      <div class="step matsu">
+        <h3><span class="mp">マツポ</span>マツダのポイント</h3>
+        <ul><li>使った法則は3つ：<b>運動量と力積の関係</b>・<b>作用・反作用の法則</b>・<b>理想気体の状態方程式</b>。</li><li>分子1個 → {N} 個 → 3方向 → 圧力 → 温度 の順に、ミクロからマクロへ組み立てた。</li><li>結論：[[1//2]]{m}{av^} ＝ [[3//2]]{k}{T}、((√{av^})) ＝ ((√[[3{R}{T}//{M}]]))</li></ul>
+      </div>
+  </div>
   <h3 style="margin-top:28px">単元ごとの正解数</h3>
   <div class="prog" id="prog"></div>
   <div class="pnav"><button class="btn prev">← 前へ</button><span></span></div>
